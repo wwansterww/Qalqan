@@ -171,12 +171,17 @@
     if(!isPremium()) return showPage("assistant");
     const safe = text.replace(/\d(?:[ -]?\d){12,18}/g, "[номер скрыт]");
     addMessage("user", safe);
-    let answer = "";
+    let answer = "", why = "";
     try {
       const r = await db.functions.invoke("chat", {body: {text: safe}});
       if(!r.error) answer = r.data.answer;
-    } catch(e){}
-    addMessage("bot", answer || "ИИ сейчас недоступен.");
+      else {
+        why = r.error.name + ": " + r.error.message;
+        try { const j = await r.error.context.json(); why += " | " + JSON.stringify(j); } catch(e){}
+        try { why += " | status " + r.error.context.status; } catch(e){}
+      }
+    } catch(e){ why = String(e); }
+    addMessage("bot", answer || "ИИ сейчас недоступен. Причина: " + why);
   };
   document.querySelector("#assistant p.muted").textContent = "ИИ-помощник (Google Gemini). Не вводите личные данные: сообщения отправляются в Google и могут использоваться для улучшения его сервисов.";
   $("premiumNote").textContent = "QR Scanner и AI Assistant — функции Premium. AI Assistant использует Google Gemini.";
