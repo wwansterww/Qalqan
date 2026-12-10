@@ -621,6 +621,7 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
 .ad-steps { margin: 4px 0 16px; padding-left: 20px; color: var(--ink-soft); font-size: 14.5px; }
 .ad-steps li { margin: 6px 0; }
 .ad-tg input { flex: 1 1 220px; width: auto; }
+.ad-tg-pick { margin-top: 10px; }
 .ad-plan { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--line); }
 .ad-plan .field { margin: 0; flex: 0 1 150px; }
 .ad-plan .field input { padding: 9px 12px; }

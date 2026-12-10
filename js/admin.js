@@ -220,6 +220,7 @@
       `<ol class="ad-steps"><li>${th("ad.tg_s1")}</li><li>${th("ad.tg_s2")}</li><li>${th("ad.tg_s3")}</li><li>${th("ad.tg_s4")}</li></ol>` +
       `<form class="row ad-tg" data-form="ad-tg" novalidate><input id="adTg" inputmode="numeric" maxlength="21" value="${esc(chat)}" placeholder="${esc(t("ad.tg_ph"))}" aria-label="${esc(t("ad.tg_ph"))}">` +
       `<button class="btn btn-primary" type="submit">${th("ad.tg_save")}</button>` +
+      `<button class="btn btn-secondary" type="button" data-action="ad-tg-find">${ic("search")}${th("ad.tg_find")}</button>` +
       `<button class="btn btn-secondary" type="button" data-action="ad-tg-test">${ic("send")}${th("ad.tg_test")}</button></form>` +
       `<div id="adTgMsg" aria-live="polite"></div></div>` +
       `<div class="card"><h3>${th("ad.plans_title")}</h3><p class="muted small">${th("ad.plans_text")}</p>${planRows}<div id="adPlanMsg" aria-live="polite"></div></div>` +
@@ -292,6 +293,27 @@
     try { await B.admin.setTg(v); App.html(msg, App.notice("safe", th("ad.tg_saved"))); }
     catch (e) { App.html(msg, App.notice("danger", esc(App.errText(e)))); }
     finally { btn.disabled = false; }
+  });
+  App.action("ad-tg-find", async (el) => {
+    const msg = $("#adTgMsg");
+    el.disabled = true;
+    try {
+      const r = await B.admin.tgFind();
+      if (r && r.ok && r.chats && r.chats.length) {
+        App.html(msg, App.notice("", th("ad.tg_pick") + `<div class="row ad-tg-pick">` + r.chats.map((c) =>
+          `<button class="btn btn-secondary btn-sm" type="button" data-action="ad-tg-pick" data-arg="${esc(c.id)}">` +
+          `${esc(c.name || "—")}${c.username ? " · @" + esc(c.username) : ""} · ${esc(c.id)}</button>`).join("") + `</div>`));
+      } else if (r && r.ok) App.html(msg, App.notice("warning", th("ad.tg_none")));
+      else if (r && r.error === "tg_not_configured") App.html(msg, App.notice("warning", th("ad.tg_not_configured")));
+      else App.html(msg, App.notice("danger", th("ad.tg_fail", { msg: (r && r.error) || "error" })));
+    } finally { el.disabled = false; }
+  });
+  App.action("ad-tg-pick", async (el) => {
+    const msg = $("#adTgMsg");
+    $("#adTg").value = el.dataset.arg;
+    el.disabled = true;
+    try { await B.admin.setTg(el.dataset.arg); App.html(msg, App.notice("safe", th("ad.tg_saved") + ". " + th("ad.tg_then_test"))); }
+    catch (e) { App.html(msg, App.notice("danger", esc(App.errText(e)))); el.disabled = false; }
   });
   App.action("ad-tg-test", async (el) => {
     const msg = $("#adTgMsg");

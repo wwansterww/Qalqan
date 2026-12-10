@@ -546,6 +546,11 @@
       if (error) throw rpcError(error);
       return data;
     },
+    async tgFind() {
+      const { data, error } = await timeout(sb.functions.invoke("notify", { body: { event: "tg_find" } }), 20000);
+      if (error) return { ok: false, error: (await fnErrorCode(error)) || "server" };
+      return data || { ok: false };
+    },
     async tgTest() {
       const { data, error } = await timeout(sb.functions.invoke("notify", { body: { event: "tg_test" } }), 20000);
       if (error) return { ok: false, error: (await fnErrorCode(error)) || "server" };

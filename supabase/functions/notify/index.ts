@@ -5,6 +5,7 @@
 //                       (+ письмо админу и пользователю, если настроена почта)
 //   payment_reviewed  — админ подтвердил/отклонил оплату → письмо пользователю (если настроена почта)
 //   tg_test           — админ проверяет, что Telegram подключён (тестовое сообщение в его чат)
+//   tg_find           — админ ищет свой chat id: кто недавно написал боту /start
 // Что и кому отправлять, решает база (fs_claim_notification): каждое уведомление уходит один раз,
 // чужие заявки и «админские» события обычному пользователю недоступны.
 //
@@ -227,6 +228,31 @@ Deno.serve(async (req: Request) => {
     if (!chat) return json({ ok: false, error: "tg_no_chat" });
     const r = await sendTg(String(chat), "<b>Qalqan</b>\nУведомления подключены: сюда будут приходить новые заявки на оплату.");
     return json({ ok: r.ok, error: r.error });
+  }
+
+  // Поиск chat id: кто недавно написал боту /start (только для админа; токен остаётся на сервере)
+  if (body?.event === "tg_find") {
+    if (!TG_TOKEN) return json({ ok: false, error: "tg_not_configured" });
+    const me = await rpc("fs_admin_my_tg", {}, auth, apikey);
+    if (!me.ok) return json({ ok: false, error: me.data?.message ?? "forbidden" }, me.status === 401 ? 401 : 403);
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/getUpdates?limit=100&allowed_updates=%5B%22message%22%5D`);
+      const d = await r.json().catch(() => null) as Any;
+      if (!r.ok || !d?.ok) return json({ ok: false, error: String(d?.description ?? `http_${r.status}`).slice(0, 160) });
+      const seen = new Map<string, Any>();
+      for (const u of (Array.isArray(d.result) ? d.result : []).reverse()) {
+        const c = u?.message?.chat;
+        if (!c || c.type !== "private" || seen.has(String(c.id))) continue;
+        seen.set(String(c.id), {
+          id: String(c.id),
+          name: [c.first_name, c.last_name].filter(Boolean).join(" ").slice(0, 80),
+          username: c.username ? String(c.username).slice(0, 64) : null,
+        });
+      }
+      return json({ ok: true, chats: [...seen.values()].slice(0, 10) });
+    } catch (e) {
+      return json({ ok: false, error: String(e).slice(0, 160) });
+    }
   }
 
   const kind = KINDS[String(body?.event)];
