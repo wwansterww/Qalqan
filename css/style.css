@@ -600,8 +600,7 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
 .kaspi-qr { width: 168px; height: 168px; flex: none; padding: 8px; border-radius: 16px; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 12px 28px -18px rgba(12, 31, 25, .6); }
 .kaspi-step > div { flex: 1 1 240px; display: grid; gap: 8px; justify-items: start; }
 .kaspi-step p { margin: 0; }
-.btn-kaspi { background: #f14635; color: #fff; height: 48px; padding: 0 22px; font-weight: 800; box-shadow: 0 12px 26px -12px rgba(241, 70, 53, .8); }
-.btn-kaspi:hover { background: #d93a2b; color: #fff; }
+.co-methods { margin: 0 0 14px; }
 .co-status { display: flex; gap: 18px; align-items: flex-start; }
 .co-status-icon { flex: none; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; color: #9a5b00; background: var(--warn-bg); box-shadow: inset 0 0 0 1px var(--warn-line); }
 .co-status-icon .ic { width: 26px; height: 26px; vertical-align: 0; }

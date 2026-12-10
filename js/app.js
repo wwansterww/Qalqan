@@ -587,7 +587,7 @@
   }
 
   /* ---------- Оплата: заказ с кодом → перевод на карту → чек → проверка администратором ---------- */
-  let coPlan = "m1", coOrder = null, coChoosing = false;
+  let coPlan = "m1", coOrder = null, coChoosing = false, coMethod = "qr";
   const isOpen = (x) => x.status === "awaiting" && (!x.expires_at || new Date(x.expires_at).getTime() > Date.now());
 
   async function renderCheckout(params) {
@@ -644,12 +644,18 @@
       : notice("warning", th("co.no_card"));
     const payLink = /^https:\/\//i.test(CFG.PAY_LINK || "") && !/^https:\/\/(www\.)?kaspi\.kz\/?$/i.test(CFG.PAY_LINK)
       ? `<p><a class="btn btn-secondary btn-sm" href="${esc(CFG.PAY_LINK)}" target="_blank" rel="noopener noreferrer">${icon("external-link")}${th("co.paylink")}</a></p>` : "";
-    // Kaspi QR ИП: QR для компьютера, кнопка «Оплатить в Kaspi» для телефона. Иначе — перевод на карту.
-    const kaspi = /^https:\/\/qr\.kaspi\.kz\//i.test(CFG.KASPI_QR_URL || "");
+    // Два способа: Kaspi QR ИП или перевод по реквизитам (карта + код заказа в комментарии)
+    const hasQr = /^https:\/\/qr\.kaspi\.kz\//i.test(CFG.KASPI_QR_URL || "");
+    const hasCard = !!CFG.CARD;
+    if (!hasQr) coMethod = "card"; else if (!hasCard) coMethod = "qr";
+    const kaspi = hasQr && coMethod === "qr";
+    const methods = hasQr && hasCard
+      ? `<div class="seg co-methods" role="group">` + ["qr", "card"].map((m) =>
+        `<button type="button" data-action="co-method" data-arg="${m}" class="${m === coMethod ? "on" : ""}" aria-pressed="${m === coMethod}">${th("co.method_" + m)}</button>`).join("") + `</div>`
+      : "";
     const steps = kaspi
       ? `<div class="pay-step kaspi-step"><img class="kaspi-qr" src="kaspi-qr.svg" width="168" height="168" alt="Kaspi QR">` +
         `<div><b>${th("co.kaspi_scan")}</b><p class="muted small">${th("co.kaspi_hint")}</p>` +
-        `<a class="btn btn-kaspi" href="${esc(CFG.KASPI_QR_URL)}" target="_blank" rel="noopener noreferrer">${th("co.kaspi_open")}</a>` +
         (CFG.PAY_RECIPIENT ? `<p class="muted small">${th("co.card_owner", { name: CFG.PAY_RECIPIENT })}</p>` : "") + `</div></div>` +
         `<div class="pay-step"><b>${th("co.kaspi_amount", { amount })}</b>` +
         `<div class="pay-amount"><span>${esc(amount)}</span><button class="btn btn-ghost btn-sm" type="button" data-action="co-copy" data-arg="amount">${icon("copy")}${th("co.copy")}</button></div>` +
@@ -662,7 +668,7 @@
       `<div class="order-head"><div><span class="order-label">${th("co.order")}</span><div class="order-code mono">${esc(o.code)}</div>` +
       `<p class="muted small">${esc(planName(o.plan))} · ${esc(daysText(o.days || (planOf(o.plan) || { days: 30 }).days))} · ${th("co.expires", { date: I.fmtDateTime(o.expires_at) })}</p></div>` +
       `<button class="btn btn-secondary btn-sm" type="button" data-action="co-copy" data-arg="code">${icon("copy")}${th("co.copy")}</button></div>` +
-      `<h3>${th(kaspi ? "co.how_kaspi" : "co.how")}</h3><div class="pay-steps">${steps}</div>` +
+      `<h3>${th("co.how_choose")}</h3>${methods}<div class="pay-steps">${steps}</div>` +
       `<h3>${th("co.receipt_title")}</h3><form data-form="pay" novalidate>` +
       `<label class="field" for="receiptNo">${th("co.step2")}<input id="receiptNo" maxlength="64" autocomplete="off" inputmode="text" placeholder="${esc(t("co.receipt_ph"))}"></label>` +
       `<label class="field" for="receiptFile">${th("co.step3")}<input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"></label>` +
@@ -909,6 +915,7 @@
     trial: () => go("pricing"),
     period: (el) => { pricingPeriod = el.dataset.arg; renderPricing(); },
     "co-plan": (el) => { coPlan = el.dataset.arg; renderCheckout(); },
+    "co-method": (el) => { coMethod = el.dataset.arg === "card" ? "card" : "qr"; renderCheckout(); },
     "co-create": async (el) => {
       el.disabled = true;
       try { coOrder = await B.createOrder(coPlan); coChoosing = false; renderCheckout(); }
