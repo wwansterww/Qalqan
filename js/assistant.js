@@ -131,7 +131,7 @@
           tag = t("as.ai_tag");
         } catch (e) {
           console.warn("chat", e);
-          tag = t("as.basic_tag") + " · " + t("as.ai_error");
+          tag = t("as.basic_tag") + " · " + t("as.ai_error") + (e && e.extra && e.extra.detail ? " (" + e.extra.detail + ")" : "");
         }
       }
       if (!reply) reply = basicReply(text, state);

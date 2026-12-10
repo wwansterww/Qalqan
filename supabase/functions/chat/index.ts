@@ -103,11 +103,12 @@ Deno.serve(async (req: Request) => {
     const answer = (d?.candidates?.[0]?.content?.parts ?? []).map((p: Any) => p?.text ?? "").join("").trim();
     if (!r.ok || !answer) {
       console.error("gemini error", r.status, d?.error?.message);
-      return json({ error: "ai_unavailable", status: r.status }, 502);
+      // Короткая причина от Google (без ключа): «API key not valid», «model not found», «quota exceeded»…
+      return json({ error: "ai_unavailable", status: r.status, detail: String(d?.error?.message ?? "").slice(0, 160) }, 502);
     }
     return json({ answer: answer.slice(0, 6000) });
   } catch (e) {
     console.error("gemini fetch failed", String(e));
-    return json({ error: "ai_unavailable" }, 502);
+    return json({ error: "ai_unavailable", detail: String(e).slice(0, 160) }, 502);
   }
 });

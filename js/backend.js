@@ -474,7 +474,17 @@
   async function chat(body) {
     if (!sb || !user) throw fail("no_server");
     const { data, error } = await timeout(sb.functions.invoke("chat", { body }), 45000);
-    if (error || !data || !data.answer) throw fail("ai_unavailable");
+    if (error || !data || !data.answer) {
+      let detail = "";
+      try {
+        const res = error && error.context;
+        if (res && typeof res.json === "function") {
+          const d = await res.clone().json();
+          detail = [d && d.status, d && (d.detail || d.error)].filter(Boolean).join(" ");
+        }
+      } catch (e) { /* ответ не JSON */ }
+      throw fail("ai_unavailable", { detail: detail.slice(0, 160) });
+    }
     return data.answer;
   }
 
