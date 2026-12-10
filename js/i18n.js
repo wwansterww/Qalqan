@@ -16,7 +16,7 @@
     /* ---------- Проверка ---------- */
     "home.title": "Проверьте ссылку или SMS до того, как нажать",
     "home.lead": "Вставьте адрес сайта или целиком подозрительное сообщение. Qalqan найдёт в нём ссылки, проверит их по онлайн-базам угроз и объяснит, что не так.",
-    "home.eyebrow": "Qalqan · 9 онлайн-источников · 16 правил", "home.title_html": "Проверь ссылку или SMS <span class=\"accent\">до клика</span>",
+    "home.eyebrow": "Qalqan · 16 проверок · 9 онлайн-источников", "home.title_html": "Проверь ссылку или SMS <span class=\"accent\">до клика</span>",
     "eb.qr": "Premium · камера или фото", "eb.history": "Ваши проверки", "eb.pricing": "Basic · Premium · для бизнеса", "eb.checkout": "Перевод на карту · чек",
     "eb.assistant": "Базовые ответы · Gemini в Premium", "eb.admin": "Оплаты и пользователи", "eb.about": "Учебный проект · Narxoz",
     "check.label": "Ссылка или текст сообщения",
@@ -324,7 +324,7 @@
 
     "home.title": "Check a link or SMS before you tap",
     "home.lead": "Paste a website address or a whole suspicious message. Qalqan finds the links, checks them against online threat databases and explains what is wrong.",
-    "home.eyebrow": "Qalqan · 9 online sources · 16 rules", "home.title_html": "Check a link or SMS <span class=\"accent\">before you tap</span>",
+    "home.eyebrow": "Qalqan · 16 checks · 9 online sources", "home.title_html": "Check a link or SMS <span class=\"accent\">before you tap</span>",
     "eb.qr": "Premium · camera or photo", "eb.history": "Your checks", "eb.pricing": "Basic · Premium · Business", "eb.checkout": "Card transfer · receipt",
     "eb.assistant": "Basic answers · Gemini with Premium", "eb.admin": "Payments and users", "eb.about": "Student project · Narxoz",
     "check.label": "Link or message text",
