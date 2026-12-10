@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <!-- Политика безопасности: только свои файлы, без внешних скриптов, встроенных скриптов и стилей. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"/>
+  <!-- Политика безопасности: свои файлы и четыре библиотеки с CDN (с проверкой SRI), без встроенных скриптов и стилей. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js; style-src 'self'; img-src 'self' data: blob: https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/; font-src 'self'; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"/>
   <meta name="referrer" content="no-referrer"/>
   <title data-i18n="ld.meta_title">Qalqan — проверь ссылку до клика</title>
   <meta name="description" content="Qalqan проверяет ссылки, SMS и QR-коды на мошенничество: правила распознавания фишинга и 9 онлайн-источников угроз. Бесплатно и без регистрации."/>
-  <meta name="theme-color" content="#f7f8f6"/>
+  <meta name="theme-color" content="#020607"/>
   <link rel="canonical" href="https://qalqan-dusky.vercel.app/"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="Qalqan"/>
@@ -25,465 +25,257 @@
   <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"/>
   <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
   <link rel="manifest" href="manifest.json"/>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
   <link rel="stylesheet" href="css/fonts.css"/>
   <link rel="stylesheet" href="css/landing.css"/>
-  <!-- Переходы из писем и установленного приложения — до отрисовки страницы -->
+  <!-- Облегчённый режим и переходы из писем — до отрисовки страницы -->
   <script src="js/landing-boot.js"></script>
+  <script id="threeLib" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" integrity="sha384-O55L/6rhHr9CFvrxqv5luxOCcmVaBmETbZbJDP+Do8T0pztTACsFBD/IXCNkj7DV" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
   <script src="config.js" defer></script>
+  <script src="js/analyzer.js" defer></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/landing.js" defer></script>
 </head>
 
 <body>
-  <a class="skip" href="#main" data-i18n="ld.skip">Перейти к содержимому</a>
 
-  <!-- ─────────────── Шапка ─────────────── -->
-  <header class="nav" id="nav">
-    <div class="wrap nav-row">
-      <a class="brand" href="#top" aria-label="Qalqan">
-        <img src="icon.svg" alt="" width="26" height="26"/>
-        <span>Qalqan</span>
+  <a class="skip" href="#top" data-i18n="ld.skip">Перейти к содержимому</a>
+
+  <!-- preloader -->
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-col"></div><div class="loader-col"></div><div class="loader-col"></div>
+    <div class="loader-col"></div><div class="loader-col"></div><div class="loader-col"></div>
+  </div>
+  <div class="loader-mid" id="loaderMid" aria-hidden="true">
+    <div class="loader-logo">Qal<b>qan</b></div>
+    <div class="loader-bar"><i id="loaderFill"></i></div>
+    <div class="loader-count"><span id="loaderNum">0</span>%</div>
+  </div>
+
+  <!-- cursor -->
+
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- background -->
+
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+
+  <!-- header -->
+
+  <header class="hdr" id="hdr">
+    <div class="shell">
+      <a href="#top" class="brand" aria-label="Qalqan">
+        <span class="mark"><img src="mark-white.svg" alt="" width="22" height="22"/></span>
+        <span>Qal<b>qan</b></span>
       </a>
-      <nav class="nav-links" aria-label="Qalqan">
-        <a href="#how" data-i18n="ld.nav_how">Как работает</a>
-        <a href="#checks" data-i18n="ld.nav_checks">Что проверяем</a>
-        <a href="#pricing" data-i18n="ld.nav_pricing">Тарифы</a>
-        <a href="#faq" data-i18n="ld.nav_faq">Вопросы</a>
-      </nav>
-      <div class="nav-actions">
-        <div class="lang" role="group" aria-label="Language / Язык">
+      <nav class="nav" aria-label="Qalqan">
+        <a href="#features" class="navlink" data-i18n="ld.nav_features">Возможности</a>
+        <a href="#how" class="navlink" data-i18n="ld.nav_how">Как это работает</a>
+        <a href="#subjects" class="navlink" data-i18n="ld.nav_checks">Что проверяем</a>
+        <div class="lang-sw" role="group" aria-label="Язык / Language">
           <button type="button" data-lang="ru">RU</button>
           <button type="button" data-lang="en">EN</button>
         </div>
-        <a class="nav-login" href="login.html" data-i18n="ld.login">Войти</a>
-        <a class="btn btn-ink btn-sm" href="app.html"><span class="lbl-long" data-i18n="ld.open_app">Открыть приложение</span><span class="lbl-short" data-i18n="ld.open_short">Приложение</span></a>
-      </div>
+        <a href="login.html" class="btn btn-primary magnetic"><span data-i18n="ld.login">Войти</span> <span class="arr">→</span></a>
+      </nav>
     </div>
   </header>
 
-  <main id="main">
+  <!-- intro: premium earth landing -->
 
-    <!-- ─────────────── Первый экран ─────────────── -->
-    <section class="hero" id="top">
-      <div class="hero-bg" aria-hidden="true"></div>
-      <div class="wrap hero-inner">
-        <a class="eyebrow" href="#checks">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span data-i18n="ld.eyebrow">9 онлайн-источников в одной проверке</span>
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg>
-        </a>
-        <h1 class="hero-title">
-          <span data-i18n="ld.h1_a">Проверьте ссылку</span>
-          <span class="hero-title-accent" data-i18n="ld.h1_b">до того, как нажать</span>
+  <section class="intro-wrap" id="introWrap" aria-label="Qalqan">
+    <div class="intro" id="intro">
+      <div class="intro-stars" aria-hidden="true"></div>
+      <div class="depth-stars" aria-hidden="true"></div>
+      <div class="intro-sun" id="introSun" aria-hidden="true"></div>
+      <div class="intro-topline" aria-hidden="true">Qalqan Anti-Fraud</div>
+      <div class="intro-bgword" id="introBgword" aria-hidden="true">QALQAN</div>
+      <div class="intro-orbit" aria-hidden="true"></div>
+      <div class="earth-canvas-wrapper" aria-hidden="true">
+        <div class="earth-canvas-anim" id="earthAnim">
+          <canvas class="earth-canvas" id="earthCanvas"></canvas>
+        </div>
+      </div>
+      <div class="intro-planet-mask" aria-hidden="true"></div>
+      <div class="intro-scan" id="introScan" aria-hidden="true"></div>
+      <div class="intro-blackout" id="introBlackout" aria-hidden="true"></div>
+      <div class="intro-overview" id="introOverview" aria-hidden="true">
+        <div class="overview-label">Threat overview</div>
+        <h2 class="overview-title"><span>THREAT</span><span>CONTROL</span></h2>
+        <div class="overview-stats" aria-hidden="true">
+          <div class="overview-stat"><b>9</b><span>Sources</span></div>
+          <div class="overview-stat"><b>30</b><span>Brands</span></div>
+          <div class="overview-stat"><b>24/7</b><span>Online</span></div>
+        </div>
+        <div class="overview-actions">
+          <div class="overview-action"><strong>Scan</strong><small>Links, SMS &amp; QR codes</small></div>
+          <div class="overview-action"><strong>Verify</strong><small>9 live threat sources</small></div>
+          <div class="overview-action"><strong>Protect</strong><small>Clear verdict &amp; advice</small></div>
+        </div>
+        <div class="overview-launch">Enter Qalqan system <svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l0 14"/><path d="M18 13l-6 6"/><path d="M6 13l6 6"/></svg></div>
+      </div>
+      <div class="intro-content" id="introContent">
+        <p class="intro-sub" data-i18n="ld.intro_sub">Защита от онлайн-мошенников</p>
+        <p class="intro-description" data-i18n="ld.intro_desc">Ссылки. SMS. QR-коды. Проверка до клика.</p>
+      </div>
+      <div class="intro-info" aria-hidden="true">
+        <div class="intro-kicker"><b>9</b><span>Sources</span></div>
+        <div class="intro-centerline"></div>
+        <div class="intro-kicker right"><span>Brands</span><b>30</b></div>
+      </div>
+      <div class="intro-hint" id="introHint" aria-hidden="true"><span class="scroll-pill">SCROLL TO START</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></div>
+    </div>
+  </section>
+  <!-- hero -->
+  <main>
+    <section class="hero" id="top" tabindex="-1">
+      <div class="shell">
+        <span class="eyebrow fade-up"><span class="dot"></span> <span data-i18n="ld.eyebrow">Qalqan · проверка ссылок и SMS</span></span>
+        <h1>
+          <span class="line"><span class="line-i swap" data-swap data-i18n="ld.h1_1">Проверь</span></span>
+          <span class="line"><span class="line-i accent swap" data-swap data-i18n="ld.h1_2">ссылку</span></span>
+          <span class="line"><span class="line-i" data-i18n="ld.h1_3">до клика</span></span>
         </h1>
-        <p class="hero-lead" data-i18n="ld.lead">Qalqan за секунды говорит, можно ли открывать ссылку из SMS, письма или QR-кода, — и объясняет почему. Бесплатно и без регистрации.</p>
-
-        <form class="checkbar" id="checkbar" action="app.html" method="get" role="search">
-          <label class="sr-only" for="heroInput" data-i18n="ld.input_label">Ссылка или текст сообщения</label>
-          <svg class="i checkbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg>
-          <input id="heroInput" name="text" type="text" maxlength="2000" autocomplete="off" spellcheck="false" autocapitalize="off"
-                 placeholder="Вставьте ссылку или текст SMS" data-i18n-ph="ld.input_ph"/>
-          <button class="btn btn-brand" type="submit">
-            <span data-i18n="ld.check">Проверить</span>
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg>
-          </button>
-        </form>
-
-        <div class="examples">
-          <span class="examples-label" data-i18n="ld.try">Попробуйте:</span>
-          <a class="example" href="app.html" data-example="sms" data-i18n="ld.ex_sms">SMS «из банка»</a>
-          <a class="example" href="app.html" data-example="fake" data-i18n="ld.ex_fake">Сайт-двойник Kaspi</a>
-          <a class="example" href="app.html" data-example="test" data-i18n="ld.ex_test">Тестовый опасный домен</a>
-        </div>
-
-        <ul class="trust">
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><span data-i18n="ld.trust1">Без регистрации</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><span data-i18n="ld.trust2">Текст SMS не сохраняется</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><span data-i18n="ld.trust3">Телефон и компьютер</span></li>
-        </ul>
-      </div>
-
-      <!-- Макет результата: как выглядит проверка SMS в приложении -->
-      <div class="wrap">
-        <figure class="showcase reveal">
-          <div class="window">
-            <div class="window-bar">
-              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="window-url">
-                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></svg>
-                qalqan-dusky.vercel.app
-              </span>
-            </div>
-            <div class="window-body">
-              <div class="mock-message">
-                <span class="mock-label" data-i18n="ld.sc_label">Сообщение</span>
-                <p data-i18n-html="ld.sc_sms">Kaspi Bank: ваша карта <mark>заблокирована</mark> из-за <mark>подозрительной операции</mark>. <mark>Срочно</mark> <mark>подтвердите данные</mark> по ссылке <b>kaspi-bonus.xyz/verify</b></p>
-              </div>
-              <div class="mock-verdict">
-                <span class="mock-verdict-icon" aria-hidden="true">
-                  <svg class="i" viewBox="0 0 24 24"><path d="M13.252 20.601c-.408 .155 -.826 .288 -1.252 .399a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.19 7.357"/><path d="M22 22l-5 -5"/><path d="M17 22l5 -5"/></svg>
-                </span>
-                <div class="mock-verdict-text">
-                  <b data-i18n="ld.sc_verdict">Похоже на мошенничество</b>
-                  <span data-i18n="ld.sc_verdict_sub">Не переходите по ссылке и никому не сообщайте коды</span>
-                </div>
-                <div class="mock-score"><span data-i18n="ld.sc_risk">Риск</span><b>100</b><small>/100</small></div>
-                <div class="mock-meter"><i></i></div>
-              </div>
-              <div class="mock-cols">
-                <div class="mock-card">
-                  <h4 data-i18n="ld.sc_signs">Признаки в тексте</h4>
-                  <ul class="mock-list">
-                    <li><span data-i18n="ld.sc_s1">Просят подтвердить данные</span><em>+35</em></li>
-                    <li><span data-i18n="ld.sc_s2">Пугают блокировкой карты</span><em>+20</em></li>
-                    <li><span data-i18n="ld.sc_s3">Торопят: «срочно»</span><em>+15</em></li>
-                    <li><span data-i18n="ld.sc_s4">Представляются банком</span><em>+15</em></li>
-                  </ul>
-                </div>
-                <div class="mock-card">
-                  <h4 data-i18n="ld.sc_link">Ссылка в сообщении</h4>
-                  <div class="mock-link"><b>kaspi-bonus.xyz</b><span class="pill pill-danger" data-i18n="ld.sc_danger">опасно</span></div>
-                  <ul class="mock-list">
-                    <li><span data-i18n="ld.sc_r1">Подделка бренда Kaspi</span><em>+50</em></li>
-                    <li><span data-i18n="ld.sc_r2">Опасная доменная зона .xyz</span><em>+20</em></li>
-                    <li><span data-i18n="ld.sc_r3">Слова фишинга в адресе</span><em>+20</em></li>
-                  </ul>
-                </div>
-              </div>
+        <div class="hero-grid">
+          <div>
+            <p class="hero-lead fade-up" data-i18n="ld.lead">Qalqan проверяет ссылки, SMS и QR-коды по правилам и 9 онлайн-источникам угроз — и за секунды объясняет простыми словами, можно ли нажимать. Бесплатно и без регистрации.</p>
+            <div class="hero-cta fade-up">
+              <a href="app.html#home" class="btn btn-primary btn-lg magnetic"><span data-i18n="ld.cta_check">Проверить ссылку</span> <span class="arr">→</span></a>
+              <a href="#features" class="btn btn-ghost btn-lg" data-i18n="ld.nav_features">Возможности</a>
             </div>
           </div>
-          <div class="float-card" aria-hidden="true">
-            <span class="float-icon">
-              <svg class="i" viewBox="0 0 24 24"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 17l0 .01"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 7l0 .01"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M17 7l0 .01"/><path d="M14 14l3 0"/><path d="M20 14l0 .01"/><path d="M14 14l0 3"/><path d="M14 20l3 0"/><path d="M17 17l3 0"/><path d="M20 17l0 3"/></svg>
-            </span>
-            <div>
-              <b data-i18n="ld.fc_title">QR с парковки</b>
-              <span data-i18n-html="ld.fc_text">ведёт на <code>almaty-parking.pay24.top</code></span>
+          <div class="hero-side">
+            <div class="hero-desc fade-up"><p data-i18n="ld.desc1">Что делает</p><p data-i18n="ld.desc2">Ссылки · SMS · QR-коды</p><p data-i18n="ld.desc3">Вердикт · причины · советы</p></div>
+            <div class="preview fade-up" id="preview">
+              <div class="pv-top"><b id="pvHost">kaspi-bonus.xyz/verify</b><span class="pill danger" id="pvPill">опасно</span></div>
+              <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="pv-row"><span data-i18n="ld.pv_risk">Риск</span><b class="red" id="pvScore">90/100</b></div>
+              <div class="pv-row mt7"><span data-i18n="ld.pv_signs">Признаков мошенничества</span><b id="pvSigns">4</b></div>
             </div>
-            <span class="pill pill-warn" data-i18n="ld.fc_badge">проверьте</span>
-          </div>
-          <figcaption class="sr-only" data-i18n="ld.sc_caption">Пример результата проверки SMS в приложении Qalqan</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- ─────────────── Источники ─────────────── -->
-    <section class="sources" aria-labelledby="sourcesTitle">
-      <div class="wrap">
-        <p class="sources-title" id="sourcesTitle" data-i18n="ld.sources_title">Сверяем каждую ссылку с базами угроз и сетевыми данными</p>
-        <ul class="sources-list">
-          <li>Google Safe Browsing</li>
-          <li>VirusTotal</li>
-          <li>URLhaus</li>
-          <li>Cloudflare</li>
-          <li>Quad9</li>
-          <li>RDAP</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ─────────────── Три уловки ─────────────── -->
-    <section class="section" id="tricks">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="kicker" data-i18n="ld.tr_kicker">Почему это важно</p>
-          <h2 data-i18n="ld.tr_title">Три уловки, на которых теряют деньги</h2>
-          <p class="section-lead">
-            <span data-i18n="ld.tr_lead">В 2025 году в Казахстане зарегистрировали 28,9 тыс. случаев интернет-мошенничества — почти каждое четвёртое преступление.</span>
-            <a class="source-link" href="https://24.kz/ru/news/economyc/787066-pochti-kazhdoe-chetvertoe-prestuplenie-v-kazakhstane-svyazano-s-internet-moshennichestvom-nazvany-tsifry" target="_blank" rel="noopener noreferrer" data-i18n="ld.tr_src">Источник: Finprom.kz, данные КПСиСУ</a>
-          </p>
-        </div>
-
-        <div class="tricks">
-          <article class="trick reveal">
-            <div class="trick-visual trick-sms" aria-hidden="true">
-              <div class="sms">
-                <span class="sms-from">Kaspi Bank</span>
-                <p data-i18n-html="ld.tr1_sms">Ваша карта заблокирована. Срочно подтвердите данные: <u>kaspi-bonus.xyz/verify</u></p>
-              </div>
-              <span class="pill pill-danger trick-pill" data-i18n="ld.tr1_badge">Опасно · 100/100</span>
-            </div>
-            <h3 data-i18n="ld.tr1_t">SMS «от банка»</h3>
-            <p data-i18n="ld.tr1_d">Вставьте сообщение целиком: Qalqan найдёт ссылку даже без http и подсветит фразы-давление — «срочно», «карта заблокирована», «код из SMS».</p>
-          </article>
-
-          <article class="trick reveal">
-            <div class="trick-visual trick-site" aria-hidden="true">
-              <div class="urlbar">
-                <svg class="i" viewBox="0 0 24 24"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></svg>
-                <span>kasp<b>l</b>.kz/login</span>
-              </div>
-              <div class="urlbar urlbar-real">
-                <svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></svg>
-                <span>kaspi.kz</span>
-              </div>
-              <span class="pill pill-danger trick-pill" data-i18n="ld.tr2_badge">Подделка бренда</span>
-            </div>
-            <h3 data-i18n="ld.tr2_t">Сайт-двойник</h3>
-            <p data-i18n="ld.tr2_d">Ловим опечатки и подмену букв (kаspi с русской «а»), похожие домены 30 брендов — Kaspi, Halyk, eGov, Kazpost, OLX — и опасные доменные зоны.</p>
-          </article>
-
-          <article class="trick reveal">
-            <div class="trick-visual trick-qr" aria-hidden="true">
-              <div class="qr-sticker">
-                <svg class="qr-art" viewBox="0 0 24 24"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 17l0 .01"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 7l0 .01"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M17 7l0 .01"/><path d="M14 14l3 0"/><path d="M20 14l0 .01"/><path d="M14 14l0 3"/><path d="M14 20l3 0"/><path d="M17 17l3 0"/><path d="M20 17l0 3"/></svg>
-                <span data-i18n="ld.tr3_pay">Оплата парковки · 500 ₸</span>
-              </div>
-              <span class="pill pill-warn trick-pill" data-i18n="ld.tr3_badge">Проверьте до оплаты</span>
-            </div>
-            <h3 data-i18n="ld.tr3_t">QR-код на парковке</h3>
-            <p data-i18n="ld.tr3_d">Мошенники клеят свой код поверх настоящего. Сканер Qalqan покажет, куда на самом деле ведёт QR, ещё до того, как вы введёте данные карты.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ─────────────── Как это работает ─────────────── -->
-    <section class="section section-muted" id="how">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="kicker" data-i18n="ld.how_kicker">Как это работает</p>
-          <h2 data-i18n="ld.how_title">Три шага — и вы знаете, можно ли нажимать</h2>
-        </div>
-        <ol class="steps">
-          <li class="step reveal">
-            <span class="step-num">01</span>
-            <h3 data-i18n="ld.s1_t">Вставьте</h3>
-            <p data-i18n="ld.s1_d">Ссылку, SMS целиком или фото QR-кода. На телефоне можно «Поделиться» сообщением прямо в Qalqan.</p>
-          </li>
-          <li class="step reveal">
-            <span class="step-num">02</span>
-            <h3 data-i18n="ld.s2_t">Проверяем</h3>
-            <p data-i18n="ld.s2_d">16 правил распознавания фишинга и 9 онлайн-источников работают одновременно — без открытия самой ссылки.</p>
-          </li>
-          <li class="step reveal">
-            <span class="step-num">03</span>
-            <h3 data-i18n="ld.s3_t">Решайте</h3>
-            <p data-i18n="ld.s3_d">Оценка риска от 0 до 100, объяснение простыми словами и понятный план, что делать дальше.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ─────────────── Что проверяем ─────────────── -->
-    <section class="section" id="checks">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="kicker" data-i18n="ld.ch_kicker">Что проверяем</p>
-          <h2 data-i18n="ld.ch_title">16 проверок за одну секунду внимания</h2>
-          <p class="section-lead" data-i18n="ld.ch_lead">Правила видят подделку сразу, онлайн-источники знают о сайтах, которые уже попались на мошенничестве.</p>
-        </div>
-        <div class="checks">
-          <div class="checks-col reveal">
-            <div class="checks-head">
-              <h3 data-i18n="ld.ch_online">Онлайн-источники</h3>
-              <span class="count-pill">9</span>
-            </div>
-            <ul class="check-list">
-              <li><b>DNS (Google)</b><span data-i18n="ld.c1">Существует ли домен на самом деле</span></li>
-              <li><b data-i18n="ld.c2_t">Фильтр Cloudflare</b><span data-i18n="ld.c2">Есть ли сайт в списках вредоносных и фишинговых</span></li>
-              <li><b data-i18n="ld.c3_t">Фильтр Quad9</b><span data-i18n="ld.c3">Вторая независимая база угроз</span></li>
-              <li><b data-i18n="ld.c4_t">Возраст домена</b><span data-i18n="ld.c4">Реестр RDAP: не зарегистрирован ли сайт вчера</span></li>
-              <li><b data-i18n="ld.c5_t">Перенаправления</b><span data-i18n="ld.c5">Куда на самом деле ведёт короткая ссылка</span></li>
-              <li><b>Google Safe Browsing</b><span data-i18n="ld.c6">База опасных сайтов Google</span></li>
-              <li><b>VirusTotal</b><span data-i18n="ld.c7">Мнение десятков антивирусных движков</span></li>
-              <li><b>URLhaus</b><span data-i18n="ld.c8">Ссылки на вредоносные файлы</span></li>
-              <li><b data-i18n="ld.c9_t">Содержимое страницы</b><span data-i18n="ld.c9">Формы пароля и карты, подделка бренда, скачивание файлов</span><em class="tag-pro">Premium</em></li>
-            </ul>
-          </div>
-          <div class="checks-col reveal">
-            <div class="checks-head">
-              <h3 data-i18n="ld.ch_rules">Правила распознавания</h3>
-              <span class="count-pill">7</span>
-            </div>
-            <ul class="check-list">
-              <li><b data-i18n="ld.r1_t">Подделка бренда</b><span data-i18n="ld.r1">Kaspi, Halyk, eGov, Kazpost, OLX и ещё 25 брендов</span></li>
-              <li><b data-i18n="ld.r2_t">Сайты-двойники</b><span data-i18n="ld.r2">Опечатки в адресе: kaspl.kz вместо kaspi.kz</span></li>
-              <li><b data-i18n="ld.r3_t">Подмена букв</b><span data-i18n="ld.r3">Punycode и кириллица в латинском адресе</span></li>
-              <li><b data-i18n="ld.r4_t">Опасные доменные зоны</b><span data-i18n="ld.r4">.xyz, .top и другие зоны, где много фишинга</span></li>
-              <li><b data-i18n="ld.r5_t">IP вместо домена</b><span data-i18n="ld.r5">Сайты без имени, по одному числовому адресу</span></li>
-              <li><b data-i18n="ld.r6_t">Короткие ссылки</b><span data-i18n="ld.r6">bit.ly и другие сокращатели раскрываем до конца</span></li>
-              <li><b data-i18n="ld.r7_t">Фразы мошенников</b><span data-i18n="ld.r7">«Код из SMS», «карта заблокирована», «вы выиграли»</span></li>
-            </ul>
+            <a href="app.html#home" class="circle-badge magnetic" aria-label="Проверить ссылку" data-i18n-aria="ld.cta_check">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><path id="cp" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
+                <text><textPath href="#cp" startOffset="0" data-i18n="ld.badge">ПРОВЕРИТЬ ССЫЛКУ • QALQAN • </textPath></text>
+              </svg>
+              <span class="c-arr"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7l-10 10"/><path d="M8 7l9 0l0 9"/></svg></span>
+            </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ─────────────── Цифры ─────────────── -->
-    <section class="facts" aria-label="Qalqan">
-      <div class="wrap">
-        <ul class="facts-grid reveal">
-          <li><b>16</b><span data-i18n="ld.f1">проверок в одной</span></li>
-          <li><b>9</b><span data-i18n="ld.f2">онлайн-источников угроз</span></li>
-          <li><b>0–100</b><span data-i18n="ld.f3">понятная оценка риска</span></li>
-          <li><b>3</b><span data-i18n="ld.f4">формата: ссылки, SMS и QR</span></li>
-        </ul>
-        <p class="facts-live" id="factsLive" hidden></p>
-      </div>
-    </section>
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span>
+    <span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span>
+  </div>
+</div>
 
-    <!-- ─────────────── Приватность ─────────────── -->
-    <section class="section" id="privacy">
-      <div class="wrap privacy">
-        <div class="section-head reveal">
-          <p class="kicker" data-i18n="ld.pv_kicker">Приватность</p>
-          <h2 data-i18n="ld.pv_title">Ваши данные остаются вашими</h2>
-          <p class="section-lead" data-i18n="ld.pv_lead">Сервис, который защищает от мошенников, не должен сам собирать лишнее. Поэтому мы храним минимум.</p>
-        </div>
-        <ul class="privacy-list">
-          <li class="reveal">
-            <span class="privacy-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12"/></svg></span>
-            <h3 data-i18n="ld.pv1_t">Текст SMS не сохраняем</h3>
-            <p data-i18n="ld.pv1_d">В историю попадают только ссылка, домен и оценка — и видите их только вы.</p>
-          </li>
-          <li class="reveal">
-            <span class="privacy-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8"/><path d="M3 10l18 0"/><path d="M7 15l.01 0"/><path d="M11 15l2 0"/></svg></span>
-            <h3 data-i18n="ld.pv2_t">Номера карт скрываем</h3>
-            <p data-i18n="ld.pv2_d">Перед отправкой вопроса AI-помощнику номера карт заменяются звёздочками.</p>
-          </li>
-          <li class="reveal">
-            <span class="privacy-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 7a8 8 0 0 1 1.1 5v1a6 6 0 0 0 .8 3"/><path d="M8 11a4 4 0 0 1 8 0v1a10 10 0 0 0 2 6"/><path d="M12 11v2a14 14 0 0 0 2.5 8"/><path d="M8 15a18 18 0 0 0 1.8 6"/><path d="M4.9 19a22 22 0 0 1 -.9 -7v-1a8 8 0 0 1 12 -6.95"/></svg></span>
-            <h3 data-i18n="ld.pv3_t">Пароль проверяем анонимно</h3>
-            <p data-i18n="ld.pv3_d">По базе утечек уходят только первые 5 символов хэша — сам пароль не покидает устройство.</p>
-          </li>
-          <li class="reveal">
-            <span class="privacy-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></svg></span>
-            <h3 data-i18n="ld.pv4_t">Доступ закрыт на уровне базы</h3>
-            <p data-i18n="ld.pv4_d">Row Level Security: каждый видит только свои проверки и чеки, лимиты считает сервер.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
+<section class="sec manifesto">
+  <div class="shell">
+    <span class="sec-label fade-up" data-i18n="ld.why">Зачем</span>
+    <p>
+      <span class="line"><span class="line-i" data-i18n-html="ld.man1">Qalqan — щит от мошенников для каждого,</span></span>
+      <span class="line"><span class="line-i" data-i18n-html="ld.man2">у кого есть <span class="hl">телефон и банковская карта</span>.</span></span>
+      <span class="line"><span class="line-i" data-i18n-html="ld.man3"><span class="mute">Вставьте ссылку или SMS — узнайте правду до клика.</span></span></span>
+    </p>
+    <div class="stats" id="stats">
+      <div class="stat fade-up"><div class="num"><span class="count" data-to="9">9</span></div><div class="lab" data-i18n="ld.st_sources">Онлайн-источников</div></div>
+      <div class="stat fade-up"><div class="num"><span class="count" data-to="30">30</span></div><div class="lab" data-i18n="ld.st_brands">Брендов распознаём</div></div>
+      <div class="stat fade-up"><div class="num"><span class="count" data-to="3">3</span></div><div class="lab" data-i18n="ld.st_formats">Формата: ссылки, SMS, QR</div></div>
+      <div class="stat fade-up"><div class="num">24<em>/7</em></div><div class="lab" data-i18n="ld.st_online">Онлайн</div></div>
+    </div>
+    <p class="stats-note" id="statsNote" hidden><span class="dot" aria-hidden="true"></span><span data-i18n="ld.stats_live">Живые данные из базы Qalqan</span></p>
+  </div>
+</section>
 
-    <!-- ─────────────── Тарифы ─────────────── -->
-    <section class="section section-muted" id="pricing">
-      <div class="wrap">
-        <div class="section-head center reveal">
-          <p class="kicker" data-i18n="ld.pr_kicker">Тарифы</p>
-          <h2 data-i18n="ld.pr_title">Платите за объём защиты, а не за функции</h2>
-          <p class="section-lead" data-i18n="ld.pr_lead">Главная единица — полные онлайн-проверки в день по базам угроз.</p>
-        </div>
-        <div class="plans">
-          <article class="plan reveal">
-            <h3>Basic</h3>
-            <p class="plan-price"><b>₸0</b></p>
-            <p class="plan-sub" data-i18n="ld.pb_sub">бесплатно навсегда</p>
-            <p class="plan-metric"><b>10</b> <span data-i18n="ld.per_day">полных проверок в день</span></p>
-            <ul class="plan-list">
-              <li data-i18n="ld.pb1">Проверка по правилам и базовые онлайн-проверки без ограничений</li>
-              <li data-i18n="ld.pb2">История и статистика в аккаунте</li>
-              <li data-i18n="ld.pb3">Работает без установки</li>
-            </ul>
-            <a class="btn btn-outline btn-block" href="app.html" data-i18n="ld.pb_btn">Начать бесплатно</a>
-          </article>
-          <article class="plan plan-featured reveal">
-            <div class="plan-top"><h3>Premium</h3><span class="pill pill-brand" data-i18n="ld.pp_popular">Популярный</span></div>
-            <p class="plan-price"><b>₸1 990</b><span data-i18n="ld.per_month">/ мес</span></p>
-            <p class="plan-sub" data-i18n="ld.pp_sub">или ₸4 990 за 3 месяца — выгода 16%</p>
-            <p class="plan-metric"><b>300</b> <span data-i18n="ld.per_day">полных проверок в день</span></p>
-            <ul class="plan-list">
-              <li data-i18n="ld.pp1">QR-сканер: камера и фото</li>
-              <li data-i18n="ld.pp2">AI-помощник на базе Google Gemini</li>
-              <li data-i18n="ld.pp3">Анализ содержимого страниц</li>
-              <li data-i18n="ld.pp4">Первые 3 дня — бесплатно</li>
-            </ul>
-            <a class="btn btn-brand btn-block" href="app.html#pricing" data-i18n="ld.pp_btn">Попробовать 3 дня бесплатно</a>
-          </article>
-          <article class="plan reveal">
-            <h3 data-i18n="ld.pc_name">Для бизнеса</h3>
-            <p class="plan-price"><span class="plan-from" data-i18n="ld.pc_from">от</span><b>₸990 000</b><span data-i18n="ld.per_year">/ год</span></p>
-            <p class="plan-sub" data-i18n="ld.pc_sub">для компаний</p>
-            <p class="plan-metric" data-i18n="ld.pc_metric">Лимиты по договору</p>
-            <ul class="plan-list">
-              <li data-i18n="ld.pc1">Защита сотрудников от фишинга</li>
-              <li data-i18n="ld.pc2">Много аккаунтов и общая админ-панель</li>
-              <li data-i18n="ld.pc3">Мониторинг ссылок и отчёты по безопасности</li>
-            </ul>
-            <a class="btn btn-outline btn-block" href="app.html#pricing" data-i18n="ld.pc_btn">Связаться с нами</a>
-          </article>
-        </div>
-      </div>
-    </section>
+<section class="sec" id="features">
+  <div class="shell">
+    <span class="sec-label fade-up" data-i18n="ld.nav_features">Возможности</span>
+    <h2 class="sec-title"><span class="line"><span class="line-i" data-i18n="ld.feat_t1">Всё в одной</span></span><span class="line"><span class="line-i" data-i18n="ld.feat_t2">проверке</span></span></h2>
+    <div class="grid-cards">
+      <div class="card fade-up"><span class="idx">01</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></svg></div><h3 data-i18n="ld.f1_t">Онлайн-базы угроз</h3><p data-i18n="ld.f1_d">Google Safe Browsing, VirusTotal, URLhaus, фильтры Cloudflare и Quad9 — в одной проверке.</p></div>
+      <div class="card fade-up"><span class="idx">02</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"/></svg></div><h3 data-i18n="ld.f2_t">SMS целиком</h3><p data-i18n="ld.f2_d">Вставьте сообщение как есть: найдём все ссылки и подсветим фразы мошенников.</p></div>
+      <div class="card fade-up"><span class="idx">03</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M7 17l0 .01"/><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M7 7l0 .01"/><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M17 7l0 .01"/><path d="M14 14l3 0"/><path d="M20 14l0 .01"/><path d="M14 14l0 3"/><path d="M14 20l3 0"/><path d="M17 17l3 0"/><path d="M20 17l0 3"/></svg></div><h3 data-i18n="ld.f3_t">QR-сканер</h3><p data-i18n="ld.f3_d">Камера или фото: покажем, куда на самом деле ведёт QR-код на парковке или листовке.</p></div>
+      <div class="card fade-up"><span class="idx">04</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg></div><h3 data-i18n="ld.f4_t">Короткие ссылки</h3><p data-i18n="ld.f4_d">Раскроем bit.ly и другие сокращатели и проверим конечный сайт, а не обёртку.</p></div>
+      <div class="card fade-up"><span class="idx">05</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l18 0"/><path d="M3 10l18 0"/><path d="M5 6l7 -3l7 3"/><path d="M4 10l0 11"/><path d="M20 10l0 11"/><path d="M8 14l0 3"/><path d="M12 14l0 3"/><path d="M16 14l0 3"/></svg></div><h3 data-i18n="ld.f5_t">Подделки брендов</h3><p data-i18n="ld.f5_d">Kaspi, Halyk, eGov, Kazpost, OLX и ещё 25 брендов: ловим сайты-двойники и опечатки в адресах.</p></div>
+      <div class="card fade-up"><span class="idx">06</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"/></svg></div><h3 data-i18n="ld.f6_t">AI-помощник</h3><p data-i18n="ld.f6_d">Объяснит результат простыми словами и подскажет, что делать, если вы уже перешли по ссылке.</p></div>
+    </div>
+  </div>
+</section>
 
-    <!-- ─────────────── Вопросы ─────────────── -->
-    <section class="section" id="faq">
-      <div class="wrap faq-wrap">
-        <div class="section-head reveal">
-          <p class="kicker" data-i18n="ld.faq_kicker">Вопросы и ответы</p>
-          <h2 data-i18n="ld.faq_title">Коротко о главном</h2>
-        </div>
-        <div class="faq">
-          <details class="reveal">
-            <summary><span data-i18n="ld.q1">Qalqan бесплатный?</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></summary>
-            <p data-i18n="ld.a1">Да. Проверка по правилам и базовые онлайн-проверки — без ограничений и без регистрации. После входа — 10 полных проверок в день по базам угроз. Premium добавляет 300 проверок в день, QR-сканер и AI-помощника.</p>
-          </details>
-          <details class="reveal">
-            <summary><span data-i18n="ld.q2">Вы читаете или храните мои SMS?</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></summary>
-            <p data-i18n="ld.a2">Нет. Текст анализируется, но не сохраняется: в историю попадают только ссылка, домен и итоговая оценка.</p>
-          </details>
-          <details class="reveal">
-            <summary><span data-i18n="ld.q3">Насколько точна проверка?</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></summary>
-            <p data-i18n="ld.a3">Мы сверяем ссылку с 16 правилами и 9 источниками, но стопроцентной гарантии не даст никто: новые сайты могут ещё не попасть в базы. Если сомневаетесь — не вводите данные и не сообщайте коды.</p>
-          </details>
-          <details class="reveal">
-            <summary><span data-i18n="ld.q4">Я уже перешёл по ссылке. Что делать?</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></summary>
-            <p data-i18n="ld.a4">Сразу заблокируйте карту в приложении банка, смените пароли и позвоните в банк. Сообщить о мошенничестве: полиция — 102, KZ-CERT — 1400.</p>
-          </details>
-          <details class="reveal">
-            <summary><span data-i18n="ld.q5">Нужно ли что-то устанавливать?</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></summary>
-            <p data-i18n="ld.a5">Нет, Qalqan работает в браузере. На телефоне его можно добавить на главный экран как приложение и отправлять в него подозрительные SMS через «Поделиться».</p>
-          </details>
-        </div>
-      </div>
-    </section>
+<section class="sec" id="how">
+  <div class="shell">
+    <span class="sec-label fade-up" data-i18n="ld.nav_how">Как это работает</span>
+    <h2 class="sec-title"><span class="line"><span class="line-i" data-i18n="ld.how_t1">Три простых</span></span><span class="line"><span class="line-i" data-i18n="ld.how_t2">шага</span></span></h2>
+    <div class="steps">
+      <div class="step fade-up"><div class="n">1</div><h3 data-i18n="ld.s1_t">Вставьте</h3><p data-i18n="ld.s1_d">Ссылку, текст SMS или фото QR-кода — прямо в браузере, без установки.</p></div>
+      <div class="step fade-up"><div class="n">2</div><h3 data-i18n="ld.s2_t">Проверяем</h3><p data-i18n="ld.s2_d">Правила распознавания фишинга и 9 онлайн-источников угроз работают одновременно.</p></div>
+      <div class="step fade-up"><div class="n">3</div><h3 data-i18n="ld.s3_t">Решайте</h3><p data-i18n="ld.s3_d">Вердикт «безопасно / подозрительно / опасно», причины и что делать дальше.</p></div>
+    </div>
+  </div>
+</section>
 
-    <!-- ─────────────── Призыв ─────────────── -->
-    <section class="cta-section">
-      <div class="wrap">
-        <div class="cta reveal">
-          <h2 data-i18n="ld.cta_title">Сомневаетесь — проверьте</h2>
-          <p data-i18n="ld.cta_sub">Это займёт несколько секунд и может сохранить деньги.</p>
-          <div class="cta-actions">
-            <a class="btn btn-mint" href="app.html"><span data-i18n="ld.cta_btn">Проверить ссылку</span>
-              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a>
-            <a class="btn btn-ghost-dark" href="login.html" data-i18n="ld.cta_login">Войти в аккаунт</a>
-          </div>
-        </div>
-      </div>
-    </section>
+<section class="sec" id="subjects">
+  <div class="shell">
+    <span class="sec-label fade-up" data-i18n="ld.nav_checks">Что проверяем</span>
+    <h2 class="sec-title"><span class="line"><span class="line-i" data-i18n="ld.chk_t1">16 проверок</span></span><span class="line"><span class="line-i" data-i18n="ld.chk_t2">в одной</span></span></h2>
+    <div class="subjects">
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18"/><path d="M12.5 3a17 17 0 0 1 0 18"/></svg><span data-i18n="ld.c1">DNS (Google)</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06"/><path d="M15 19l2 2l4 -4"/></svg><span data-i18n="ld.c2">Фильтр Cloudflare</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11"/></svg><span data-i18n="ld.c3">Фильтр Quad9</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/></svg><span data-i18n="ld.c4">Возраст домена</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z"/><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5"/></svg><span data-i18n="ld.c5">Перенаправления</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></svg><span data-i18n="ld.c6">Google Safe Browsing</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/><path d="M12 7v-4m-1 0h2"/><path d="M12 17v4m-1 0h2"/><path d="M17 12h4m0 -1v2"/><path d="M3 12h4m-4 -1v2"/></svg><span data-i18n="ld.c7">VirusTotal</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></svg><span data-i18n="ld.c8">URLhaus</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M12 21h-5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v4.5"/><path d="M16.5 17.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path d="M18.5 19.5l2.5 2.5"/></svg><span data-i18n="ld.c9">Содержимое страницы</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l18 0"/><path d="M3 10l18 0"/><path d="M5 6l7 -3l7 3"/><path d="M4 10l0 11"/><path d="M20 10l0 11"/><path d="M8 14l0 3"/><path d="M12 14l0 3"/><path d="M16 14l0 3"/></svg><span data-i18n="ld.c10">Подделка бренда</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><span data-i18n="ld.c11">Сайты-двойники</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z"/><path d="M5 21v-7"/></svg><span data-i18n="ld.c12">Опасные доменные зоны</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7"/><path d="M9 3v2c0 4.418 -2.239 8 -5 8"/><path d="M5 9c0 2.144 2.952 3.908 6.7 4"/><path d="M12 20l4 -9l4 9"/><path d="M19.1 18h-6.2"/></svg><span data-i18n="ld.c13">Подмена букв (Punycode)</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z"/><path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z"/><path d="M7 8l0 .01"/><path d="M7 16l0 .01"/></svg><span data-i18n="ld.c14">IP вместо домена</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg><span data-i18n="ld.c15">Короткие ссылки</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"/></svg><span data-i18n="ld.c16">Фразы мошенников</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec pt0">
+  <div class="shell">
+    <div class="cta">
+      <h2 class="fade-up" data-i18n="ld.cta_t">Начните сегодня</h2>
+      <p class="fade-up" data-i18n="ld.cta_d">С Qalqan проверка ссылки занимает секунды. Бесплатно и без регистрации.</p>
+      <a href="app.html#home" class="btn btn-primary btn-lg magnetic fade-up"><span data-i18n="ld.cta_check">Проверить ссылку</span> <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
 
   </main>
 
-  <!-- ─────────────── Подвал ─────────────── -->
-  <footer class="footer">
-    <div class="wrap footer-grid">
-      <div class="footer-brand">
-        <a class="brand" href="#top" aria-label="Qalqan"><img src="icon.svg" alt="" width="24" height="24"/><span>Qalqan</span></a>
-        <p data-i18n="ld.foot_tag">Проверка ссылок, SMS и QR-кодов на мошенничество.</p>
-      </div>
-      <nav class="footer-col" aria-label="Product">
-        <h4 data-i18n="ld.foot_product">Продукт</h4>
-        <a href="app.html" data-i18n="ld.foot_check">Проверка ссылок</a>
-        <a href="app.html#qr" data-i18n="ld.foot_qr">QR-сканер</a>
-        <a href="app.html#pricing" data-i18n="ld.foot_pricing">Тарифы</a>
+  <footer>
+    <div class="shell">
+      <a href="#top" class="brand" aria-label="Qalqan">
+        <span class="mark"><img src="mark-white.svg" alt="" width="22" height="22"/></span>
+        <span>Qal<b>qan</b></span>
+      </a>
+      <nav class="fnav" aria-label="Qalqan">
+        <a href="#features" data-i18n="ld.nav_features">Возможности</a>
+        <a href="#how" data-i18n="ld.nav_how">Как это работает</a>
+        <a href="#subjects" data-i18n="ld.nav_checks">Что проверяем</a>
+        <a href="app.html#pricing" data-i18n="ld.nav_pricing">Тарифы</a>
+        <a href="login.html" data-i18n="ld.login">Войти</a>
       </nav>
-      <nav class="footer-col" aria-label="Account">
-        <h4 data-i18n="ld.foot_account">Аккаунт</h4>
-        <a href="login.html" data-i18n="ld.foot_login">Вход</a>
-        <a href="app.html#account?mode=up" data-i18n="ld.foot_signup">Регистрация</a>
-      </nav>
-      <nav class="footer-col" aria-label="Help">
-        <h4 data-i18n="ld.foot_help">Помощь</h4>
-        <a href="app.html#about" data-i18n="ld.foot_about">О проекте</a>
-        <a href="app.html#assistant" data-i18n="ld.foot_ai">AI-помощник</a>
-        <span data-i18n="ld.foot_cert">KZ-CERT: 1400</span>
-      </nav>
-    </div>
-    <div class="wrap footer-bottom">
-      <span data-i18n="ld.copy">© 2026 Qalqan · учебный проект Narxoz University</span>
-      <span data-i18n="ld.foot_note">Оценка автоматическая и не даёт 100% гарантии.</span>
+      <div class="copy" data-i18n="ld.copy">© 2026 Qalqan. Все права защищены.</div>
     </div>
   </footer>
+
 </body>
 </html>
