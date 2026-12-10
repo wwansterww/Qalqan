@@ -503,6 +503,9 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
 .pass-meter i.pm-medium { background: #e0961f; }
 .pass-meter i.pm-strong { background: var(--teal-br); }
 #authForm:not(.signup) .only-up, #authForm.signup .only-in { display: none; }
+/* Регистрация по почте закрыта: на вкладке «Регистрация» — только вход через Google */
+#authForm.signup > input, #authForm.signup > .pass, #authForm.signup > .pass-meter, #authForm.signup > #authSubmit, #authForm.signup > .hint { display: none; }
+.signup-google { margin: 0 0 4px; }
 .auth-card .notice { margin-top: 12px; }
 .newpass { display: grid; gap: 10px; max-width: 440px; }
 .newpass h3 { margin: 6px 0 0; }

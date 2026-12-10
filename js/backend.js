@@ -117,6 +117,7 @@
   function authError(error) {
     const code = (error && (error.code || error.error_code)) || "";
     const msg = String((error && error.message) || "").toLowerCase();
+    if (msg.includes("email_signup_disabled") || msg.includes("database error saving new user")) return fail("err.signup_closed");
     if (code === "user_already_exists" || code === "email_exists" || msg.includes("already registered")) return fail("err.exists");
     if (code === "invalid_credentials" || msg.includes("invalid login")) return fail("err.invalid_login");
     if (code === "email_not_confirmed" || msg.includes("not confirmed")) return fail("err.not_confirmed");
