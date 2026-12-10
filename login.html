@@ -9,7 +9,7 @@
   <meta name="robots" content="noindex"/>
   <title data-i18n="lg.title">Qalqan — Вход</title>
   <meta name="description" content="Вход в Qalqan — проверка ссылок, SMS и QR-кодов на мошенничество."/>
-  <meta name="theme-color" content="#f7f8f6"/>
+  <meta name="theme-color" content="#F5FBF8"/>
   <link rel="icon" href="icon.svg" type="image/svg+xml"/>
   <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"/>
   <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
@@ -22,90 +22,115 @@
   <script src="js/login.js" defer></script>
 </head>
 
-<body class="auth">
-  <main class="auth-shell">
+<body class="login-body">
 
-    <!-- Бренд-панель -->
-    <aside class="auth-side" aria-hidden="false">
-      <a href="./" class="auth-brand" aria-label="Qalqan — на главную" data-i18n-aria="lg.home">
-        <img src="icon.svg" alt="" width="26" height="26"/><span>Qalqan</span>
+  <canvas class="login-particles" id="login-particles"></canvas>
+
+  <div class="login-orbs">
+    <div class="login-orb o1"></div>
+    <div class="login-orb o2"></div>
+    <div class="login-orb o3"></div>
+  </div>
+
+  <svg class="bg-watermark" viewBox="0 0 1100 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <text x="550" y="312" text-anchor="middle" class="wm-base">Qalqan</text>
+    <text x="550" y="312" text-anchor="middle" class="wm-trace">Qalqan</text>
+  </svg>
+
+  <div class="top-runner" aria-hidden="true">
+    <div><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span></div>
+  </div>
+
+  <div class="bottom-runner" aria-hidden="true">
+    <div><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span><span data-i18n="lg.runner">ПРОВЕРЬ ДО КЛИКА</span></div>
+  </div>
+
+  <header class="login-header">
+    <span class="header-dot"></span>
+    <span data-i18n="lg.header">ВХОД В СИСТЕМУ</span>
+  </header>
+
+  <main class="login-main">
+
+    <section class="login-card">
+
+      <a href="./" class="login-logo-link" data-i18n-aria="lg.home" aria-label="Qalqan — на главную">
+        <img src="logo.svg" alt="Qalqan" class="login-logo" width="420" height="100"/>
       </a>
-      <div class="auth-side-body">
-        <p class="auth-kicker" data-i18n="lg.kicker">Защита от онлайн-мошенников</p>
-        <h2 data-i18n="lg.side_title">Проверяйте ссылки, SMS и QR-коды до того, как нажать</h2>
-        <ul class="auth-points">
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><span data-i18n="lg.p1">10 полных онлайн-проверок в день — бесплатно</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><span data-i18n="lg.p2">История проверок и статистика в аккаунте</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><span data-i18n="lg.p3">Premium: QR-сканер, AI-помощник и анализ страниц</span></li>
-        </ul>
-      </div>
-      <div class="auth-sample" aria-hidden="true">
-        <span class="auth-sample-icon"><svg class="i" viewBox="0 0 24 24"><path d="M13.252 20.601c-.408 .155 -.826 .288 -1.252 .399a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.19 7.357"/><path d="M22 22l-5 -5"/><path d="M17 22l5 -5"/></svg></span>
-        <div>
-          <b>kaspi-bonus.xyz</b>
-          <span data-i18n="lg.sample">Подделка бренда Kaspi · зона .xyz</span>
+
+      <h1>Qalqan</h1>
+      <p class="subtitle" data-i18n="lg.subtitle">Проверка ссылок, SMS и QR</p>
+      <p class="mini-subtitle" data-i18n="lg.mini">Защита от онлайн-мошенников</p>
+
+      <div class="error-box" id="loginMsg" role="alert" aria-live="polite" hidden></div>
+
+      <!-- у полей нет name: без скрипта форма ничего не отправит, пароль не уйдёт в запросе -->
+      <form id="loginForm" action="app.html#account" novalidate>
+
+        <div class="form-group">
+          <label for="username" data-i18n="lg.email_label">Email</label>
+          <input
+            type="email"
+            id="username"
+            placeholder="Введите ваш email"
+            data-i18n-ph="lg.email_ph"
+            required
+            maxlength="254"
+            inputmode="email"
+            autocomplete="username"
+          />
         </div>
-        <em data-i18n="lg.sample_badge">опасно · 90/100</em>
-      </div>
-    </aside>
 
-    <!-- Форма -->
-    <section class="auth-main">
-      <div class="auth-top">
-        <a href="./" class="auth-back">
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
-          <span data-i18n="lg.back">На главную</span>
-        </a>
-        <div class="lang" role="group" aria-label="Language / Язык">
-          <button type="button" data-lang="ru">RU</button>
-          <button type="button" data-lang="en">EN</button>
+        <div class="form-group">
+          <label for="password" data-i18n="lg.pass_label">Пароль</label>
+
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              placeholder="Введите пароль"
+              data-i18n-ph="lg.pass_ph"
+              required
+              maxlength="72"
+              autocomplete="current-password"
+            />
+
+            <button type="button" class="eye-btn" id="eyeBtn" aria-pressed="false" aria-label="Показать пароль" data-i18n-aria="lg.show_pass">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div class="auth-form">
-        <a href="./" class="auth-brand auth-brand-mobile" aria-label="Qalqan" tabindex="-1">
-          <img src="icon.svg" alt="" width="26" height="26"/><span>Qalqan</span>
-        </a>
-        <h1 data-i18n="lg.h1">Вход в аккаунт</h1>
-        <p class="auth-lead" data-i18n="lg.lead">Войдите, чтобы проверять ссылки по базам угроз и видеть историю проверок.</p>
+        <div class="login-options">
+          <a href="app.html#account?forgot=1" class="forgot-link" id="forgotLink" data-i18n="lg.forgot">
+            Забыли пароль?
+          </a>
+        </div>
 
-        <div class="error-box" id="loginMsg" role="alert" aria-live="polite" hidden></div>
+        <button type="submit" class="login-btn" id="loginBtn">
+          <span data-i18n="lg.btn">Войти</span>
+          <b aria-hidden="true">→</b>
+        </button>
 
-        <!-- у полей нет name: без скрипта форма ничего не отправит, пароль не уйдёт в запросе -->
-        <form id="loginForm" action="app.html#account" novalidate>
-          <div class="form-group">
-            <label for="username" data-i18n="lg.email_label">Email</label>
-            <input type="email" id="username" placeholder="Введите ваш email" data-i18n-ph="lg.email_ph" required maxlength="254" inputmode="email" autocomplete="username"/>
-          </div>
-          <div class="form-group">
-            <div class="label-row">
-              <label for="password" data-i18n="lg.pass_label">Пароль</label>
-              <a href="app.html#account?forgot=1" class="forgot-link" id="forgotLink" data-i18n="lg.forgot">Забыли пароль?</a>
-            </div>
-            <div class="password-wrap">
-              <input type="password" id="password" placeholder="Введите пароль" data-i18n-ph="lg.pass_ph" required maxlength="72" autocomplete="current-password"/>
-              <button type="button" class="eye-btn" id="eyeBtn" aria-pressed="false" aria-label="Показать пароль" data-i18n-aria="lg.show_pass">
-                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/></svg>
-              </button>
-            </div>
-          </div>
-          <button type="submit" class="login-btn" id="loginBtn">
-            <span data-i18n="lg.btn">Войти</span>
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg>
-          </button>
-        </form>
+      </form>
 
-        <p class="auth-alt">
-          <span data-i18n="lg.no_account">Нет аккаунта?</span>
-          <a href="app.html#account?mode=up" data-i18n="lg.signup">Зарегистрироваться</a>
-        </p>
-      </div>
+      <p class="mini-subtitle login-signup">
+        <span data-i18n="lg.no_account">Нет аккаунта?</span>
+        <a href="app.html#account?mode=up" class="forgot-link" data-i18n="lg.signup">Зарегистрироваться</a>
+      </p>
 
-      <footer class="auth-foot">
-        <span data-i18n="lg.footer">© 2026 Qalqan · учебный проект Narxoz University</span>
-        <a href="app.html#about" data-i18n="lg.help">Помощь</a>
-      </footer>
     </section>
+
   </main>
+
+  <footer class="login-footer" data-i18n="lg.footer">
+    © 2026 Qalqan. Все права защищены.
+  </footer>
+
+  <a href="app.html#about" class="support-btn" title="Помощь" aria-label="Помощь" data-i18n-title="lg.help" data-i18n-aria="lg.help">?</a>
+
 </body>
 </html>
