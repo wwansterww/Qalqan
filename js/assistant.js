@@ -1,5 +1,5 @@
 /* Qalqan — помощник. Для всех — базовые ответы по правилам и проверка присланных ссылок/SMS.
-   В Premium — AI на Google Gemini через серверную функцию chat (ключ хранится только на сервере). */
+   Вошедшим — AI (Groq / Llama, запасной — Gemini) через серверную функцию chat; ключи хранятся только на сервере. */
 (function () {
   "use strict";
   const A = window.FSAnalyzer, B = window.FSBackend, I = window.FSI18n, App = window.FSApp;

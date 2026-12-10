@@ -564,7 +564,7 @@
       `<a class="btn btn-primary btn-block" href="#checkout?plan=${esc(sel.code)}">` +
       (me.is_premium ? `${th("btn.extend")} — ${esc(money(sel.amount))}` : th("btn.buy1", { price: money(sel.amount) })) + `</a>`;
     const yes = "__yes__", no = "—";
-    const cv = (v) => (v === yes ? icon("check", "yes") : v === "__yes_ai__" ? icon("check", "yes") + " Gemini" : esc(v));
+    const cv = (v) => (v === yes ? icon("check", "yes") : v === "__yes_ai__" ? icon("check", "yes") + " AI" : esc(v));
     const cmp = [
       ["cmp.rules", yes, yes, yes], ["cmp.basic_online", yes, yes, yes],
       ["cmp.full_online", no, String(me.free_limit), String(me.premium_limit)], ["cmp.content", no, no, yes],
