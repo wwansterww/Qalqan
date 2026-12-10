@@ -51,7 +51,7 @@
     App.html(body,
       `<div class="stats-grid">${cards}</div>` +
       `<div class="card"><div class="row between"><h3>${th("ad.payments")}</h3>` +
-      `<button class="btn btn-ghost btn-sm" type="button" data-action="ad-refresh">↻ ${th("ad.refresh")}</button></div>` +
+      `<button class="btn btn-ghost btn-sm" type="button" data-action="ad-refresh">${window.FSIcon ? window.FSIcon("refresh") : ""}${th("ad.refresh")}</button></div>` +
       `<div class="seg" role="group">${seg}</div>${list.length ? list.map(payRow).join("") : `<p class="muted">${th("ad.empty")}</p>`}</div>` +
       `<div class="card"><h3>${th("ad.grant")}</h3><form data-form="ad-grant" class="row" novalidate>` +
       `<input id="grantEmail" type="email" autocomplete="off" maxlength="254" placeholder="${esc(t("ad.grant_email"))}" aria-label="${esc(t("ad.grant_email"))}">` +

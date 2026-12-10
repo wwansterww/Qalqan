@@ -58,6 +58,8 @@
     "link": '<path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/>',
     "message": '<path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12"/>',
     "qrcode": '<path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 17l0 .01"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 7l0 .01"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M17 7l0 .01"/><path d="M14 14l3 0"/><path d="M20 14l0 .01"/><path d="M14 14l0 3"/><path d="M14 20l3 0"/><path d="M17 17l3 0"/><path d="M20 17l0 3"/>',
+    "download": '<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/>',
+    "refresh": '<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>',
   };
   const icon = (name, cls) => `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[name] || ""}</svg>`;
   window.FSIcon = icon;
@@ -443,7 +445,7 @@
     const items = list.items || [];
     const rows = items.map((x) => {
       const target = x.url || x.domain || "—";
-      const again = x.url ? `<button class="btn btn-ghost btn-sm" type="button" data-action="recheck" data-arg="${esc(x.url)}" title="${esc(t("hist.recheck"))}">↻</button>` : "";
+      const again = x.url ? `<button class="btn btn-ghost btn-sm" type="button" data-action="recheck" data-arg="${esc(x.url)}" title="${esc(t("hist.recheck"))}" aria-label="${esc(t("hist.recheck"))}">${icon("refresh")}</button>` : "";
       return `<tr><td>${esc(I.fmtDateTime(x.created_at))}</td><td>${th("kind." + (x.kind || "link"))}</td><td class="wrap mono small">${esc(short(target, 90))}</td>` +
         `<td><span class="badge b-${esc(x.verdict)}">${th("b." + x.verdict)}</span></td><td>${Number(x.score) || 0}</td><td>${again}</td></tr>`;
     }).join("");
@@ -456,7 +458,7 @@
       `<div class="card"><h3>${th("quota.title")}</h3>${quota}</div></div>` +
       (pub ? `<p class="global">${icon("shield-check")}${th("hist.global", { n: I.fmtNum(pub.checks_total), d: I.fmtNum(pub.danger_total), u: I.fmtNum(pub.users) })}</p>` : "") +
       `<div class="card"><div class="row between"><h3>${th("hist.recent")}</h3><div class="row">` +
-      `<button class="btn btn-secondary btn-sm" type="button" data-action="export-csv"${items.length ? "" : " disabled"}>⬇ ${th("hist.export")}</button>` +
+      `<button class="btn btn-secondary btn-sm" type="button" data-action="export-csv"${items.length ? "" : " disabled"}>${icon("download")}${th("hist.export")}</button>` +
       `<button class="btn btn-danger btn-sm" type="button" data-action="clear-history"${items.length ? "" : " disabled"}>${th("hist.clear")}</button></div></div>` +
       (items.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>${th("col.date")}</th><th>${th("col.type")}</th><th>${th("col.target")}</th>` +
         `<th>${th("col.verdict")}</th><th>${th("col.score")}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
