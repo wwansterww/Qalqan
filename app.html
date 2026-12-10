@@ -10,7 +10,7 @@
 <title>Qalqan — проверка ссылок, SMS и QR-кодов</title>
 <meta name="description" content="Проверьте ссылку, SMS или QR-код на мошенничество: правила распознавания фишинга и онлайн-базы угроз.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#f7f8f6">
+<meta name="theme-color" content="#eef6f2">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -30,8 +30,18 @@
 
 <header class="topbar">
   <div class="topbar-row">
-    <a class="logo" href="#home"><img src="icon.svg" alt="" width="28" height="28"><span>Qalqan</span></a>
+    <a class="brand" href="#home" aria-label="Qalqan"><span class="mark"><img src="mark-white.svg" alt="" width="20" height="20"></span><span class="brand-name">Qal<b>qan</b></span></a>
     <span id="proBadge" class="pro-badge" hidden>PRO</span>
+    <nav class="nav" aria-label="Qalqan">
+      <a href="#home" data-i18n="nav.home">Проверка</a>
+      <a href="#qr"><span data-i18n="nav.qr">QR-сканер</span><span class="star" aria-hidden="true">★</span></a>
+      <a href="#history" data-i18n="nav.history">История</a>
+      <a href="#assistant"><span data-i18n="nav.assistant">AI-помощник</span><span class="star" aria-hidden="true">★</span></a>
+      <a href="#pricing" data-i18n="nav.pricing">Тарифы</a>
+      <a href="#account" data-i18n="nav.account">Аккаунт</a>
+      <a href="#admin" id="navAdmin" data-i18n="nav.admin" hidden>Админ</a>
+      <a href="#about" data-i18n="nav.about">О проекте</a>
+    </nav>
     <div class="top-actions">
       <div class="lang" role="group" aria-label="Language / Язык">
         <button type="button" data-lang="ru">RU</button>
@@ -40,16 +50,6 @@
       <a id="accountBtn" class="account-btn" href="#account">Войти</a>
     </div>
   </div>
-  <nav class="nav" aria-label="Qalqan">
-    <a href="#home" data-i18n="nav.home">Проверка</a>
-    <a href="#qr"><span data-i18n="nav.qr">QR-сканер</span><span class="star" aria-hidden="true">★</span></a>
-    <a href="#history" data-i18n="nav.history">История</a>
-    <a href="#assistant"><span data-i18n="nav.assistant">AI-помощник</span><span class="star" aria-hidden="true">★</span></a>
-    <a href="#pricing" data-i18n="nav.pricing">Тарифы</a>
-    <a href="#account" data-i18n="nav.account">Аккаунт</a>
-    <a href="#admin" id="navAdmin" data-i18n="nav.admin" hidden>Админ</a>
-    <a href="#about" data-i18n="nav.about">О проекте</a>
-  </nav>
 </header>
 <div id="banner" class="banner" role="status" hidden></div>
 
@@ -57,14 +57,16 @@
 
 <!-- ================= Проверка ================= -->
 <section id="home" class="page active">
-  <div class="hero">
-    <h1 tabindex="-1" data-i18n="home.title">Проверьте ссылку или SMS до того, как нажать</h1>
-    <p data-i18n="home.lead"></p>
-  </div>
-  <div class="card checker">
+  <div class="console">
+    <div class="console-head">
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="home.eyebrow">Qalqan · 9 онлайн-источников · 16 правил</span></p>
+      <h1 tabindex="-1" data-i18n-html="home.title_html">Проверь ссылку или SMS <span class="accent">до клика</span></h1>
+      <p class="lead" data-i18n="home.lead"></p>
+    </div>
+    <div class="checker">
     <label for="checkInput" class="sr-only" data-i18n="check.label">Ссылка или текст сообщения</label>
     <textarea id="checkInput" rows="3" maxlength="6000" spellcheck="false" autocomplete="off" autocapitalize="off" data-i18n-ph="check.placeholder"></textarea>
-    <div class="row">
+    <div class="row checker-actions">
       <button class="btn btn-primary" type="button" data-action="check"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg><span data-i18n="check.btn">Проверить</span></button>
       <button class="btn btn-secondary" type="button" data-action="paste"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"/></svg><span data-i18n="check.paste">Вставить</span></button>
       <button class="btn btn-ghost" type="button" data-action="clear" data-i18n="check.clear">Очистить</button>
@@ -76,16 +78,17 @@
       <button type="button" class="chip" data-action="example" data-arg="test" data-i18n="ex.test"></button>
       <button type="button" class="chip" data-action="example" data-arg="safe" data-i18n="ex.safe"></button>
     </div>
-    <p id="quotaLine" class="muted small"></p>
-    <div id="result" class="result-area" data-result aria-live="polite"></div>
+      <p id="quotaLine" class="quota"></p>
+    </div>
   </div>
+  <div id="result" class="result-area" data-result aria-live="polite"></div>
   <p id="globalLine" class="global" hidden></p>
-  <div class="grid-3">
-    <div class="card feature"><h3 data-i18n="feat.link.t"></h3><p class="muted" data-i18n="feat.link.d"></p></div>
-    <div class="card feature"><h3 data-i18n="feat.sms.t"></h3><p class="muted" data-i18n="feat.sms.d"></p></div>
-    <div class="card feature"><h3 data-i18n="feat.qr.t"></h3><p class="muted" data-i18n="feat.qr.d"></p></div>
+  <div class="grid-3 features">
+    <div class="card feature"><span class="fi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg></span><span class="idx">01</span><h3 data-i18n="feat.link.t"></h3><p class="muted" data-i18n="feat.link.d"></p></div>
+    <div class="card feature"><span class="fi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12"/></svg></span><span class="idx">02</span><h3 data-i18n="feat.sms.t"></h3><p class="muted" data-i18n="feat.sms.d"></p></div>
+    <div class="card feature"><span class="fi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 17l0 .01"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 7l0 .01"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M17 7l0 .01"/><path d="M14 14l3 0"/><path d="M20 14l0 .01"/><path d="M14 14l0 3"/><path d="M14 20l3 0"/><path d="M17 17l3 0"/><path d="M20 17l0 3"/></svg></span><span class="idx">03</span><h3 data-i18n="feat.qr.t"></h3><p class="muted" data-i18n="feat.qr.d"></p></div>
   </div>
-  <div id="premiumPromo" class="card promo" hidden>
+  <div id="premiumPromo" class="promo" hidden>
     <div>
       <h3 data-i18n="promo.title"></h3>
       <p id="promoText"></p>
@@ -99,8 +102,11 @@
 
 <!-- ================= QR-сканер (Premium) ================= -->
 <section id="qr" class="page">
-  <h1 tabindex="-1" data-i18n="qr.title">QR-сканер</h1>
-  <p class="muted" data-i18n="qr.lead"></p>
+  <header class="page-head">
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="eb.qr"></span></p>
+    <h1 tabindex="-1" data-i18n="qr.title">QR-сканер</h1>
+    <p class="lead" data-i18n="qr.lead"></p>
+  </header>
   <div class="card premium-wrap" id="qrCard">
     <div id="qrInner">
       <span class="badge-premium"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"/></svg>Premium</span>
@@ -131,28 +137,40 @@
 
 <!-- ================= История ================= -->
 <section id="history" class="page">
-  <h1 tabindex="-1" data-i18n="hist.title">История и статистика</h1>
-  <p class="muted" data-i18n="hist.lead"></p>
+  <header class="page-head">
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="eb.history"></span></p>
+    <h1 tabindex="-1" data-i18n="hist.title">История и статистика</h1>
+    <p class="lead" data-i18n="hist.lead"></p>
+  </header>
   <div id="historyBody"></div>
 </section>
 
 <!-- ================= Тарифы ================= -->
 <section id="pricing" class="page">
-  <h1 tabindex="-1" data-i18n="pricing.title">Тарифы</h1>
-  <p class="muted" data-i18n="pricing.lead"></p>
+  <header class="page-head">
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="eb.pricing"></span></p>
+    <h1 tabindex="-1" data-i18n="pricing.title">Тарифы</h1>
+    <p class="lead" data-i18n="pricing.lead"></p>
+  </header>
   <div id="pricingBody"></div>
 </section>
 
 <!-- ================= Оплата ================= -->
 <section id="checkout" class="page">
-  <h1 tabindex="-1" data-i18n="co.title">Оплата Premium</h1>
+  <header class="page-head">
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="eb.checkout"></span></p>
+    <h1 tabindex="-1" data-i18n="co.title">Оплата Premium</h1>
+  </header>
   <div id="checkoutBody"></div>
 </section>
 
 <!-- ================= Помощник ================= -->
 <section id="assistant" class="page">
-  <h1 tabindex="-1" data-i18n="as.title">AI-помощник</h1>
-  <p class="muted" data-i18n="as.lead"></p>
+  <header class="page-head">
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="eb.assistant"></span></p>
+    <h1 tabindex="-1" data-i18n="as.title">AI-помощник</h1>
+    <p class="lead" data-i18n="as.lead"></p>
+  </header>
   <div class="card">
     <div id="chatNote" class="notice"></div>
     <div id="chatBox" class="chat" role="log" aria-live="polite"></div>
@@ -216,13 +234,19 @@
 
 <!-- ================= Админ ================= -->
 <section id="admin" class="page">
-  <h1 tabindex="-1" data-i18n="ad.title">Админ-панель</h1>
+  <header class="page-head">
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="eb.admin"></span></p>
+    <h1 tabindex="-1" data-i18n="ad.title">Админ-панель</h1>
+  </header>
   <div id="adminBody"></div>
 </section>
 
 <!-- ================= О проекте ================= -->
 <section id="about" class="page">
-  <h1 tabindex="-1" data-i18n="about.title">О проекте Qalqan</h1>
+  <header class="page-head">
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="eb.about"></span></p>
+    <h1 tabindex="-1" data-i18n="about.title">О проекте Qalqan</h1>
+  </header>
   <div class="card">
     <h2 data-i18n="about.what"></h2>
     <p data-i18n="about.what_p"></p>
@@ -244,7 +268,12 @@
 
 </main>
 
-<footer><p><a href="./" data-i18n="footer.site">Сайт Qalqan</a> · <span data-i18n="footer"></span></p></footer>
+<footer class="foot">
+  <div class="foot-row">
+    <a class="brand" href="./"><span class="mark"><img src="mark-white.svg" alt="" width="20" height="20"></span><span class="brand-name">Qal<b>qan</b></span></a>
+    <p><a href="./" data-i18n="footer.site">Сайт Qalqan</a> · <span data-i18n="footer"></span></p>
+  </div>
+</footer>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

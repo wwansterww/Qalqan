@@ -98,6 +98,9 @@
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     document.title = "Qalqan — " + t(TITLES[page] || "nav." + page);
+    // на узком экране меню прокручивается — показываем активную вкладку
+    const nav = $(".nav"), act = $(".nav a.active");
+    if (nav && act && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, act.offsetLeft - (nav.clientWidth - act.offsetWidth) / 2), behavior: ready ? "smooth" : "auto" });
     pageListeners.forEach((fn) => fn(page));
     if (hooks[page]) hooks[page](params || new URLSearchParams());
     if (changed && ready) {
@@ -256,10 +259,20 @@
     `<button class="btn btn-ghost btn-sm" type="button" data-action="copy-report">${icon("copy")}${th("result.copy")}</button></div>` +
     `<p class="muted small">${th("result.disclaimer")}</p>`;
 
+  // Кольцо риска 0–100: длина дуги задаётся атрибутом SVG (встроенные style="" запрещены CSP)
+  const GAUGE_C = 2 * Math.PI * 52;
+  function gauge(score) {
+    const v = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+    return `<div class="score" role="img" aria-label="${esc(t("score"))}: ${v}/100">` +
+      `<svg class="gauge" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="g-track" cx="60" cy="60" r="52"/>` +
+      (v > 0 ? `<circle class="g-val" cx="60" cy="60" r="52" stroke-dasharray="${((v / 100) * GAUGE_C).toFixed(1)} ${GAUGE_C.toFixed(1)}"/>` : "") + `</svg>` +
+      `<span class="g-num" aria-hidden="true"><b>${v}</b><small>/100</small></span><span class="g-lab" aria-hidden="true">${th("score")}</span></div>`;
+  }
+
   function verdictHead(prefix, verdict, score, extra, pending) {
     return `<div class="verdict v-${verdict}"><div class="verdict-head"><span class="verdict-icon" aria-hidden="true">${VICON[verdict]}</span>` +
       `<div><div class="verdict-title">${th(prefix + verdict)}</div><div class="verdict-sub">${th(prefix + verdict + ".sub")}</div></div>` +
-      `<div class="score">${th("score")}<br><b>${score}</b>/100</div></div><div class="meter"><i data-w="${score}"></i></div>${extra || ""}` +
+      `${gauge(score)}</div>${extra || ""}` +
       (pending ? spinner(th("result.pending")) : "") + `</div>`;
   }
 
