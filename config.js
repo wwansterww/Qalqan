@@ -2,8 +2,8 @@
 // Секретные ключи (service_role, Gemini, VirusTotal, почта) сюда НЕ вставлять: они хранятся
 // в Supabase → Edge Functions → Secrets. Подробнее — README.md.
 window.FS_CONFIG = {
-  SUPABASE_URL: "https://kslhzrldqarlhhahfufc.supabase.co",           // адрес проекта Supabase; пусто — демо-режим без сервера
-  SUPABASE_ANON_KEY: "sb_publishable_0myfEqtD8ozzEcKHLcBGzQ_Vc5q0vpQ",  // публичный ключ (anon / publishable)
+  SUPABASE_URL: "https://ejvqvdsqjszsbvleltmw.supabase.co",           // адрес проекта Supabase; пусто — демо-режим без сервера
+  SUPABASE_ANON_KEY: "sb_publishable_C3ssvibsCxwMO16nHaUJvg__f1Se55n",  // публичный ключ (anon / publishable)
   PAY_LINK: "https://kaspi.kz",          // ссылка на оплату (например, Kaspi Pay / QR)
   CARD: "4400 4303 2012 1988",           // карта для перевода (видна всем посетителям!)
   CARD_OWNER: "Ayazhan.O",               // имя получателя
