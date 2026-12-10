@@ -12,12 +12,12 @@
     const cls = st === "approved" ? "b-safe" : st === "rejected" ? "b-danger" : "b-pending";
     const id = esc(p.id);
     const receipt = p.receipt_path
-      ? `<button class="btn btn-ghost btn-sm" type="button" data-action="ad-receipt" data-arg="${esc(p.receipt_path)}">🧾 ${th("ad.receipt")}</button>`
-      : `<span class="muted small">🧾 ${th("ad.no_receipt")}</span>`;
+      ? `<button class="btn btn-ghost btn-sm" type="button" data-action="ad-receipt" data-arg="${esc(p.receipt_path)}">${window.FSIcon ? window.FSIcon("receipt") : ""}${th("ad.receipt")}</button>`
+      : `<span class="muted small">${th("ad.no_receipt")}</span>`;
     const review = st === "pending"
       ? `<input class="ad-note" maxlength="300" placeholder="${esc(t("ad.note_ph"))}" aria-label="${esc(t("ad.note_ph"))}">` +
-        `<div class="row"><button class="btn btn-primary btn-sm" type="button" data-action="ad-approve" data-arg="${id}">✅ ${th("ad.approve")}</button>` +
-        `<button class="btn btn-danger btn-sm" type="button" data-action="ad-reject" data-arg="${id}">✖ ${th("ad.reject")}</button></div>`
+        `<div class="row"><button class="btn btn-primary btn-sm" type="button" data-action="ad-approve" data-arg="${id}">${window.FSIcon ? window.FSIcon("check") : ""}${th("ad.approve")}</button>` +
+        `<button class="btn btn-danger btn-sm" type="button" data-action="ad-reject" data-arg="${id}">${window.FSIcon ? window.FSIcon("x") : ""}${th("ad.reject")}</button></div>`
       : "";
     return `<div class="pay-row"><div class="row"><span class="who">${esc(p.name || "—")} · ${esc(p.email || "—")} · ${esc(p.phone || "—")}</span>` +
       `<span class="badge ${cls}">${th("pay." + (I.has("pay." + st) ? st : "pending"))}</span></div>` +
@@ -69,7 +69,7 @@
     row.querySelectorAll("button,input").forEach((b) => { b.disabled = true; });
     try {
       const r = await B.admin.review(id, approve, note || null);
-      App.toast(t("ad.reviewed", { id, status: t(approve ? "pay.approved" : "pay.rejected") }) + (r.mailed ? " ✉️ " + t("mail.sent") : ""), approve ? "safe" : "warning");
+      App.toast(t("ad.reviewed", { id, status: t(approve ? "pay.approved" : "pay.rejected") }) + (r.mailed ? " · " + t("mail.sent") : ""), approve ? "safe" : "warning");
       if (B.user && r.user_id === B.user.id) B.refreshMe();
       render();
     } catch (e) {

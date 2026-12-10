@@ -1,4 +1,4 @@
-/* Qalqan — страница входа: фон с частицами, показ пароля, вход и сброс пароля через Supabase.
+/* Qalqan — страница входа: переключение языка, показ пароля, вход и сброс пароля через Supabase.
    После входа открывается приложение (app.html) на нужной странице (?next=pricing и т. п.). */
 (function () {
   "use strict";
@@ -34,6 +34,16 @@
   };
   const EN = {
     "lg.title": "Qalqan — Sign in",
+    "lg.back": "Home",
+    "lg.kicker": "Protection from online fraud",
+    "lg.side_title": "Check links, SMS and QR codes before you tap",
+    "lg.p1": "10 full online checks a day — free",
+    "lg.p2": "Check history and statistics in your account",
+    "lg.p3": "Premium: QR scanner, AI assistant and page analysis",
+    "lg.sample": "Imitates Kaspi · .xyz zone",
+    "lg.sample_badge": "dangerous · 90/100",
+    "lg.h1": "Sign in",
+    "lg.lead": "Sign in to check links against threat databases and see your check history.",
     "lg.runner": "Check before you click",
     "lg.header": "SIGN IN",
     "lg.home": "Qalqan — home page",
@@ -49,7 +59,7 @@
     "lg.btn": "Sign in",
     "lg.no_account": "No account yet?",
     "lg.signup": "Sign up",
-    "lg.footer": "© 2026 Qalqan. All rights reserved.",
+    "lg.footer": "© 2026 Qalqan · a student project at Narxoz University",
     "lg.help": "Help",
     "lg.need_email": "Enter a valid email.",
     "lg.need_pass": "Enter your password.",
@@ -59,6 +69,7 @@
   };
   I.extend({ ru: Object.assign(harvest(), RU_DYN), en: EN });
   I.apply();
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => I.setLang(b.dataset.lang)));
 
   /* ---------- Куда вернуться после входа ---------- */
   const next = new URLSearchParams(location.search).get("next");
@@ -130,119 +141,6 @@
       say(errText(err));
     }
   });
-
-  /* ---------- Фон: частицы, соединённые тонкими линиями ---------- */
-  (function () {
-    const canvas = $("login-particles");
-    if (!canvas) return;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = canvas.getContext("2d");
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let W = 0, H = 0;
-
-    function resize() {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      canvas.style.width = W + "px";
-      canvas.style.height = H + "px";
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
-    }
-
-    window.addEventListener("resize", resize, { passive: true });
-    resize();
-
-    const TAU = Math.PI * 2;
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const count = Math.max(100, Math.min(260, Math.round(W * H * 0.00013)));
-    const ps = [];
-
-    for (let i = 0; i < count; i++) {
-      ps.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: rand(.35, 1.5),
-        vx: rand(-.06, .06),
-        vy: rand(-.22, -.045),
-        baseO: rand(.035, .13),
-        maxO: rand(.16, .42),
-        phase: Math.random() * TAU,
-        speed: rand(.003, .01),
-        bright: Math.random() < .055,
-      });
-    }
-
-    const LINK = 120;
-    const LINK2 = LINK * LINK;
-    let running = true;
-    document.addEventListener("visibilitychange", () => {
-      running = !document.hidden;
-      if (running) requestAnimationFrame(draw);
-    });
-
-    function draw() {
-      if (!running) return;
-      ctx.clearRect(0, 0, W, H);
-
-      ctx.lineWidth = .55;
-      ctx.strokeStyle = "rgba(47,163,127,.075)";
-      ctx.beginPath();
-
-      for (let i = 0; i < ps.length; i++) {
-        const a = ps[i];
-        for (let j = i + 1; j < ps.length; j++) {
-          const b = ps[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          if (dx * dx + dy * dy < LINK2) {
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-          }
-        }
-      }
-
-      ctx.stroke();
-
-      for (let i = 0; i < ps.length; i++) {
-        const p = ps[i];
-
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.y < -2) { p.y = H + 2; p.x = Math.random() * W; }
-        if (p.y > H + 2) { p.y = -2; p.x = Math.random() * W; }
-        if (p.x < -2) p.x = W + 2;
-        if (p.x > W + 2) p.x = -2;
-
-        p.phase += p.speed;
-
-        const t = (Math.sin(p.phase) + 1) * .5;
-        const o = p.baseO + (p.maxO - p.baseO) * t;
-
-        if (p.bright) {
-          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 6);
-          g.addColorStop(0, "rgba(47,163,127," + (o * .5) + ")");
-          g.addColorStop(1, "rgba(47,163,127,0)");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 6, 0, TAU);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = "rgba(47,163,127," + o + ")";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, TAU);
-        ctx.fill();
-      }
-
-      requestAnimationFrame(draw);
-    }
-
-    requestAnimationFrame(draw);
-  })();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

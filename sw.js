@@ -1,13 +1,9 @@
 // Qalqan — service worker: сайт открывается и без интернета (проверка по правилам работает офлайн).
-const CACHE = "qalqan-v9";
+const CACHE = "qalqan-v10";
 // Библиотеки с CDN: версии зафиксированы и проверяются по SRI
 const CDN = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js",
   "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js",
-  "https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js",
 ];
 const FILES = ["./", "./index.html", "./app.html", "./login.html", "./manifest.json", "./config.js",
   "./css/fonts.css", "./css/style.css", "./css/landing.css", "./css/login.css",

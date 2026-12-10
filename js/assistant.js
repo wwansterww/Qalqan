@@ -152,12 +152,12 @@
 
   function renderNote() {
     const note = $("#chatNote");
-    if (aiAvailable()) { note.className = "notice safe"; note.textContent = "🤖 " + t("as.ai_note"); return; }
+    if (aiAvailable()) { note.className = "notice safe"; note.textContent = t("as.ai_note"); return; }
     note.className = "notice";
     if (B.me.is_premium) { note.textContent = t("as.basic_note"); return; } // демо-режим без сервера
     const btn = !B.user ? `<a class="btn btn-gold btn-sm" href="#account?next=assistant">${th("lock.login")}</a>`
-      : !B.me.trial_used ? `<button class="btn btn-gold btn-sm" type="button" data-action="trial">⭐ ${th("lock.trial")}</button>`
-      : `<a class="btn btn-gold btn-sm" href="#pricing">⭐ ${th("lock.plans")}</a>`;
+      : !B.me.trial_used ? `<button class="btn btn-gold btn-sm" type="button" data-action="trial">${th("lock.trial")}</button>`
+      : `<a class="btn btn-gold btn-sm" href="#pricing">${th("lock.plans")}</a>`;
     App.html(note, `${th("as.basic_note")}<br>${btn}`);
   }
 

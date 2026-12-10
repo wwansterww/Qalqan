@@ -246,7 +246,7 @@
 
     /* ---------- QR ---------- */
     "qr.title": "QR-сканер", "qr.lead": "Наведите камеру на QR-код или загрузите фото. Ссылка не откроется сама — сначала проверка.",
-    "qr.camera": "📷 Включить камеру", "qr.stop": "Остановить", "qr.file": "🖼 Загрузить фото",
+    "qr.camera": "Включить камеру", "qr.stop": "Остановить", "qr.file": "Загрузить фото",
     "qr.scanning": "Ищем QR-код… Держите телефон ровно.", "qr.notfound": "QR-код на изображении не найден. Сфотографируйте ближе и чётче.",
     "qr.cam_denied": "Нет доступа к камере. Разрешите его в настройках браузера или загрузите фото.",
     "qr.cam_unsupported": "Камера недоступна в этом браузере (нужен HTTPS). Загрузите фото.",
@@ -299,10 +299,10 @@
 
     "btn.register": "Создать аккаунт бесплатно",
     "b.safe": "безопасно", "b.warning": "подозрительно", "b.danger": "опасно", "b.pending": "проверяется…",
-    "feat.link.t": "🔗 Ссылки", "feat.link.d": "Подделки банков и магазинов, опечатки в адресах, опасные доменные зоны, короткие ссылки — плюс проверка по онлайн-базам угроз.",
-    "feat.sms.t": "💬 SMS и сообщения", "feat.sms.d": "Вставьте сообщение целиком: найдём все ссылки и фразы мошенников — «код из SMS», «карта заблокирована», «вы выиграли».",
-    "feat.qr.t": "📷 QR-коды ⭐", "feat.qr.d": "Сканер камерой или по фото покажет, куда ведёт QR-код, и проверит ссылку до перехода.",
-    "promo.title": "⭐ Premium — полная защита", "promo.text": "{premium} полных онлайн-проверок в день, анализ содержимого страниц, QR-сканер и AI-помощник. Первые 3 дня — бесплатно.",
+    "feat.link.t": "Ссылки", "feat.link.d": "Подделки банков и магазинов, опечатки в адресах, опасные доменные зоны, короткие ссылки — плюс проверка по онлайн-базам угроз.",
+    "feat.sms.t": "SMS и сообщения", "feat.sms.d": "Вставьте сообщение целиком: найдём все ссылки и фразы мошенников — «код из SMS», «карта заблокирована», «вы выиграли».",
+    "feat.qr.t": "QR-коды", "feat.qr.d": "Сканер камерой или по фото покажет, куда ведёт QR-код, и проверит ссылку до перехода.",
+    "promo.title": "Premium — полная защита", "promo.text": "{premium} полных онлайн-проверок в день, анализ содержимого страниц, QR-сканер и AI-помощник. Первые 3 дня — бесплатно.",
     "as.discuss": "Объясни результат проверки и что мне делать.",
     /* ---------- Общее ---------- */
     "common.loading": "Загрузка…", "common.error": "Что-то пошло не так. Попробуйте ещё раз.", "common.close": "Закрыть",
@@ -543,7 +543,7 @@
     "as.basic_tag": "basic answer", "as.ai_tag": "AI · Gemini", "as.clear": "New chat",
 
     "qr.title": "QR scanner", "qr.lead": "Point the camera at a QR code or upload a photo. The link is never opened automatically — it is checked first.",
-    "qr.camera": "📷 Start camera", "qr.stop": "Stop", "qr.file": "🖼 Upload photo",
+    "qr.camera": "Start camera", "qr.stop": "Stop", "qr.file": "Upload photo",
     "qr.scanning": "Looking for a QR code… Hold the phone steady.", "qr.notfound": "No QR code found in the image. Take a closer, sharper photo.",
     "qr.cam_denied": "No camera access. Allow it in the browser settings or upload a photo.",
     "qr.cam_unsupported": "The camera is not available in this browser (HTTPS is required). Upload a photo.",
@@ -594,10 +594,10 @@
 
     "btn.register": "Create a free account",
     "b.safe": "safe", "b.warning": "suspicious", "b.danger": "dangerous", "b.pending": "checking…",
-    "feat.link.t": "🔗 Links", "feat.link.d": "Fake banks and shops, typos in addresses, risky domain zones, short links — plus checks against online threat databases.",
-    "feat.sms.t": "💬 SMS and messages", "feat.sms.d": "Paste the whole message: we find every link and scam phrase — “SMS code”, “card blocked”, “you won”.",
-    "feat.qr.t": "📷 QR codes ⭐", "feat.qr.d": "Scan with the camera or a photo to see where a QR code leads and check the link before opening it.",
-    "promo.title": "⭐ Premium — full protection", "promo.text": "{premium} full online checks per day, page content analysis, the QR scanner and the AI assistant. The first 3 days are free.",
+    "feat.link.t": "Links", "feat.link.d": "Fake banks and shops, typos in addresses, risky domain zones, short links — plus checks against online threat databases.",
+    "feat.sms.t": "SMS and messages", "feat.sms.d": "Paste the whole message: we find every link and scam phrase — “SMS code”, “card blocked”, “you won”.",
+    "feat.qr.t": "QR codes", "feat.qr.d": "Scan with the camera or a photo to see where a QR code leads and check the link before opening it.",
+    "promo.title": "Premium — full protection", "promo.text": "{premium} full online checks per day, page content analysis, the QR scanner and the AI assistant. The first 3 days are free.",
     "as.discuss": "Explain this check result and what I should do.",
     "common.loading": "Loading…", "common.error": "Something went wrong. Please try again.", "common.close": "Close",
     "common.copy_fail": "Could not copy",

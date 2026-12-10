@@ -35,7 +35,33 @@
   const notice = (kind, text) => `<div class="notice ${kind}">${text}</div>`;
   const spinner = (text) => `<div class="pending"><span class="spinner" aria-hidden="true"></span>${text}</div>`;
   const short = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + "…" : String(s));
-  const VICON = { safe: "✅", warning: "⚠️", danger: "⛔" };
+  // Иконки (Tabler Icons, MIT): контурные SVG вместо эмодзи — одинаково выглядят на всех устройствах
+  const IC = {
+    "check": '<path d="M5 12l5 5l10 -10"/>',
+    "shield-check": '<path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06"/><path d="M15 19l2 2l4 -4"/>',
+    "shield-x": '<path d="M13.252 20.601c-.408 .155 -.826 .288 -1.252 .399a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.19 7.357"/><path d="M22 22l-5 -5"/><path d="M17 22l5 -5"/>',
+    "alert": '<path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/>',
+    "info": '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/>',
+    "star": '<path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"/>',
+    "lock": '<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/>',
+    "sparkles": '<path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6"/>',
+    "copy": '<path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/>',
+    "eye": '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>',
+    "tool": '<path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5"/>',
+    "search": '<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/>',
+    "clipboard": '<path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"/>',
+    "camera": '<path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"/><path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/>',
+    "photo": '<path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/>',
+    "receipt": '<path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2"/>',
+    "x": '<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>',
+    "mail": '<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10"/><path d="M3 7l9 6l9 -6"/>',
+    "link": '<path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/>',
+    "message": '<path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12"/>',
+    "qrcode": '<path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 17l0 .01"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 7l0 .01"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M17 7l0 .01"/><path d="M14 14l3 0"/><path d="M20 14l0 .01"/><path d="M14 14l0 3"/><path d="M14 20l3 0"/><path d="M17 17l3 0"/><path d="M20 17l0 3"/>',
+  };
+  const icon = (name, cls) => `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[name] || ""}</svg>`;
+  window.FSIcon = icon;
+  const VICON = { safe: icon("shield-check"), warning: icon("alert"), danger: icon("shield-x") };
 
   async function copyText(text, okKey) {
     try { await navigator.clipboard.writeText(text); toast(t(okKey), "safe"); } catch (e) { toast(t("common.copy_fail"), "warning"); }
@@ -116,7 +142,7 @@
     if (!user) buttons = `<a class="btn btn-gold" href="#account?next=${esc(current || "home")}">${th("lock.login")}</a>`;
     else if (!me.trial_used) buttons = `<button class="btn btn-gold" type="button" data-action="trial">${th("lock.trial")}</button>`;
     buttons += `<a class="btn btn-secondary" href="#pricing">${th("lock.plans")}</a>`;
-    return `<div class="lock-card"><div class="big" aria-hidden="true">⭐</div><h3>${th("lock.title")}</h3><p>${th(textKey)}</p><div class="row">${buttons}</div></div>`;
+    return `<div class="lock-card"><div class="big" aria-hidden="true">${icon("lock")}</div><h3>${th("lock.title")}</h3><p>${th(textKey)}</p><div class="row">${buttons}</div></div>`;
   }
 
   async function loadGlobal() {
@@ -124,7 +150,7 @@
     const s = await B.publicStats().catch(() => null);
     if (!s) { el.hidden = true; return; }
     el.hidden = false;
-    html(el, "🛡 " + th("hist.global", { n: I.fmtNum(s.checks_total), d: I.fmtNum(s.danger_total), u: I.fmtNum(s.users) }));
+    html(el, icon("shield-check") + th("hist.global", { n: I.fmtNum(s.checks_total), d: I.fmtNum(s.danger_total), u: I.fmtNum(s.users) }));
   }
   let globalTimer = null;
   const refreshGlobal = () => { clearTimeout(globalTimer); globalTimer = setTimeout(loadGlobal, 1500); };
@@ -142,7 +168,7 @@
   }
   const reasonHtml = (r) => th(reasonKey(r), Object.assign({ code: r.code }, reasonParams(r)));
   const reasonPlain = (r) => t(reasonKey(r), Object.assign({ code: r.code }, reasonParams(r))).replace(/<\/?b>/g, "");
-  const reasonIcon = (r) => (r.hard || r.w >= 50 ? "⛔" : r.w >= 15 ? "⚠️" : r.w > 0 ? "🔸" : r.w < 0 || r.code === "trusted" ? "✅" : "ℹ️");
+  const reasonIcon = (r) => `<i class="dot ${r.hard || r.w >= 50 ? "dot-bad" : r.w >= 15 ? "dot-warn" : r.w > 0 ? "dot-mild" : r.w < 0 || r.code === "trusted" ? "dot-ok" : "dot-info"}"></i>`;
   const sortReasons = (list) => list.slice().sort((a, b) => (b.hard ? 1 : 0) - (a.hard ? 1 : 0) || b.w - a.w);
 
   function reasonsList(reasons) {
@@ -165,7 +191,7 @@
     out.push(d.status === "ok" ? row("dns", "st-ok", th("st.exists")) : d.status === "nxdomain" ? row("dns", "st-warn", th("st.nxdomain")) : row("dns", "st-na", na(d.status)));
     for (const k of ["cf", "quad9"]) {
       const x = c[k] || {};
-      out.push(x.status === "ok" ? row(k, "st-ok", th("st.clean")) : x.status === "blocked" ? row(k, "st-bad", "⛔ " + th("st.blocked"))
+      out.push(x.status === "ok" ? row(k, "st-ok", th("st.clean")) : x.status === "blocked" ? row(k, "st-bad", th("st.blocked"))
         : x.status === "nxdomain" ? row(k, "st-na", th("st.nxdomain")) : row(k, "st-na", na(x.status)));
     }
     const r = c.rdap || {};
@@ -181,17 +207,17 @@
       }
     } else out.push(row("redirects", "st-na", rd.status === "blocked" ? th("st.redir_blocked") : na(rd.status)));
     const g = c.gsb || {};
-    out.push(g.status === "match" ? row("gsb", "st-bad", "⛔ " + th("st.gsb_match", { threats: (g.threats || []).join(", ") }))
+    out.push(g.status === "match" ? row("gsb", "st-bad", th("st.gsb_match", { threats: (g.threats || []).join(", ") }))
       : g.status === "clean" ? row("gsb", "st-ok", th("st.clean")) : row("gsb", "st-na", na(g.status)));
     const v = c.vt || {};
     if (v.status === "ok" || v.status === "domain") {
       const m = v.malicious || 0, s = v.suspicious || 0;
       const total = m + s + (v.harmless || 0) + (v.undetected || 0);
-      out.push(m >= 3 ? row("vt", "st-bad", "⛔ " + th("st.vt", { n: m, total })) : m >= 1 || s >= 2 ? row("vt", "st-warn", th("st.vt", { n: m || s, total }))
+      out.push(m >= 3 ? row("vt", "st-bad", th("st.vt", { n: m, total })) : m >= 1 || s >= 2 ? row("vt", "st-warn", th("st.vt", { n: m || s, total }))
         : row("vt", "st-ok", th("st.vt_clean", { total })));
     } else out.push(row("vt", "st-na", v.status === "notfound" ? th("st.vt_notfound") : v.status === "ratelimited" ? th("st.ratelimited") : na(v.status)));
     const u = c.urlhaus || {};
-    out.push(u.status === "listed" ? row("urlhaus", "st-bad", "⛔ " + th("st.uh_listed", { threat: u.threat || "malware" }))
+    out.push(u.status === "listed" ? row("urlhaus", "st-bad", th("st.uh_listed", { threat: u.threat || "malware" }))
       : u.status === "host_listed" ? row("urlhaus", "st-warn", th("st.uh_host", { n: u.url_count || 1 }))
       : u.status === "clean" ? row("urlhaus", "st-ok", th("st.clean")) : row("urlhaus", "st-na", na(u.status)));
     const ct = c.content || {};
@@ -224,8 +250,8 @@
   }
 
   const advice = (verdict) => `<div class="box advice"><h4>${th("result.advice")}</h4><ul>${I.list("adv." + verdict).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
-  const resultActions = () => `<div class="row"><button class="btn btn-secondary btn-sm" type="button" data-action="ask-ai">🤖 ${th("result.ask_ai")}</button>` +
-    `<button class="btn btn-ghost btn-sm" type="button" data-action="copy-report">📋 ${th("result.copy")}</button></div>` +
+  const resultActions = () => `<div class="row"><button class="btn btn-secondary btn-sm" type="button" data-action="ask-ai">${icon("sparkles")}${th("result.ask_ai")}</button>` +
+    `<button class="btn btn-ghost btn-sm" type="button" data-action="copy-report">${icon("copy")}${th("result.copy")}</button></div>` +
     `<p class="muted small">${th("result.disclaimer")}</p>`;
 
   function verdictHead(prefix, verdict, score, extra, pending) {
@@ -273,7 +299,7 @@
     }).join("");
     const flags = m.flags.length ? `<ul class="reasons">${shownFlags.map((f) => {
       const quotes = f.matches.slice(0, 3).map((x) => "«" + esc(short(x.text.trim(), 40)) + "»").join(", ");
-      return `<li><span aria-hidden="true">⚠️</span><span>${th("f." + f.code)}<br><span class="muted small">${quotes}</span></span><span class="w">+${f.w}</span></li>`;
+      return `<li><span aria-hidden="true"><i class="dot dot-warn"></i></span><span>${th("f." + f.code)}<br><span class="muted small">${quotes}</span></span><span class="w">+${f.w}</span></li>`;
     }).join("")}</ul>` : `<p class="muted small">${th("msg.no_flags")}</p>`;
     const links = m.links.length ? m.links.map((l, i) => {
       const f = s.finals[i], pending = s.pending.has(i), online = s.onlines[i];
@@ -428,7 +454,7 @@
       `<div class="stat s-danger">${th("stat.danger")}<strong>${I.fmtNum(stats.danger)}</strong></div></div>` +
       `<div class="grid-2"><div class="card"><h3>${th("hist.week")}</h3><div class="bars">${bars}</div>${kinds}</div>` +
       `<div class="card"><h3>${th("quota.title")}</h3>${quota}</div></div>` +
-      (pub ? `<p class="global">🛡 ${th("hist.global", { n: I.fmtNum(pub.checks_total), d: I.fmtNum(pub.danger_total), u: I.fmtNum(pub.users) })}</p>` : "") +
+      (pub ? `<p class="global">${icon("shield-check")}${th("hist.global", { n: I.fmtNum(pub.checks_total), d: I.fmtNum(pub.danger_total), u: I.fmtNum(pub.users) })}</p>` : "") +
       `<div class="card"><div class="row between"><h3>${th("hist.recent")}</h3><div class="row">` +
       `<button class="btn btn-secondary btn-sm" type="button" data-action="export-csv"${items.length ? "" : " disabled"}>⬇ ${th("hist.export")}</button>` +
       `<button class="btn btn-danger btn-sm" type="button" data-action="clear-history"${items.length ? "" : " disabled"}>${th("hist.clear")}</button></div></div>` +
@@ -464,46 +490,47 @@
     let proBtn;
     if (me.demo) proBtn = `<button class="btn btn-ghost btn-block" type="button" disabled>${th("btn.current")}</button>`;
     else if (me.is_premium) {
-      proBtn = notice("safe", "⭐ " + th("premium.active", { date: I.fmtDate(me.premium_until) })) +
+      proBtn = notice("safe", th("premium.active", { date: I.fmtDate(me.premium_until) })) +
         `<a class="btn btn-primary btn-block" href="#checkout?plan=m1">${th("btn.extend")}: ${th("co.m1")}</a>` +
         `<a class="btn btn-secondary btn-block" href="#checkout?plan=m3">${th("btn.extend")}: ${th("co.m3")}</a>`;
     } else {
-      proBtn = (!user ? `<a class="btn btn-gold btn-block" href="#account?next=pricing">⭐ ${th("lock.login")}</a>`
-        : !me.trial_used ? `<button class="btn btn-gold btn-block" type="button" data-action="trial">⭐ ${th("btn.trial")}</button>`
+      proBtn = (!user ? `<a class="btn btn-gold btn-block" href="#account?next=pricing">${icon("star")}${th("lock.login")}</a>`
+        : !me.trial_used ? `<button class="btn btn-gold btn-block" type="button" data-action="trial">${icon("star")}${th("btn.trial")}</button>`
         : `<p class="muted small center">${th("trial.used")}</p>`) +
         `<a class="btn btn-primary btn-block" href="#checkout?plan=m1">${th("btn.buy1")} — ${esc(I.fmtMoney(PLANS.m1))}</a>` +
         `<a class="btn btn-secondary btn-block" href="#checkout?plan=m3">${th("btn.buy3")} — ${esc(I.fmtMoney(PLANS.m3))}</a>`;
     }
     const contact = esc("mailto:" + (CFG.CONTACT_EMAIL || "corporate@fraudshield.kz") + "?subject=Qalqan%20Business");
-    const yes = "✅", no = "—";
+    const yes = "__yes__", no = "—";
+    const cv = (v) => (v === yes ? icon("check", "yes") : v === "__yes_ai__" ? icon("check", "yes") + " Gemini" : esc(v));
     const cmp = [
       ["cmp.rules", yes, yes, yes], ["cmp.basic_online", yes, yes, yes],
       ["cmp.full_online", no, String(me.free_limit), String(me.premium_limit)], ["cmp.content", no, no, yes],
-      ["cmp.qr", no, no, yes], ["cmp.ai", t("cmp.basic_ai"), t("cmp.basic_ai"), "✅ Gemini"],
+      ["cmp.qr", no, no, yes], ["cmp.ai", t("cmp.basic_ai"), t("cmp.basic_ai"), "__yes_ai__"],
       ["cmp.history", no, yes, yes], ["cmp.email", no, yes, yes],
-    ].map((r) => `<tr><td>${th(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><b>${esc(r[3])}</b></td></tr>`).join("");
+    ].map((r) => `<tr><td>${th(r[0])}</td><td>${cv(r[1])}</td><td>${cv(r[2])}</td><td><b>${cv(r[3])}</b></td></tr>`).join("");
     html($("#pricingBody"),
       `<div class="plans">` +
       `<div class="card plan"><h2>${th("plan.basic")}</h2><div class="price">₸0</div><p class="muted">${th("plan.free")}</p><ul>` +
         li("pb.1") + li("pb.2") + li("pb.3", { free: me.free_limit }) + li("pb.4") + li("pb.5") + li("pb.no1", 0, 1) + li("pb.no2", 0, 1) + li("pb.no3", 0, 1) +
         `</ul><div class="actions">${basicBtn}</div></div>` +
-      `<div class="card plan plan-pro"><span class="ribbon">${th("plan.ribbon")}</span><h2>⭐ ${th("plan.premium")}</h2>` +
+      `<div class="card plan plan-pro"><span class="ribbon">${th("plan.ribbon")}</span><h2>${th("plan.premium")}</h2>` +
         `<div class="price">${esc(I.fmtMoney(PLANS.m1))} <small>${th("plan.month")}</small></div>` +
         `<p class="muted">${esc(I.fmtMoney(PLANS.m3))} ${th("plan.3months")}</p><ul>` +
         li("pp.1") + li("pp.2", { premium: me.premium_limit }) + li("pp.3") + li("pp.4") + li("pp.5") + li("pp.6") +
         `</ul><div class="actions">${proBtn}</div></div>` +
-      `<div class="card plan"><h2>🏢 ${th("plan.corp")}</h2><div class="price">${th("plan.corp_price")}</div><p class="muted">${th("plan.corp_sub")}</p><ul>` +
+      `<div class="card plan"><h2>${th("plan.corp")}</h2><div class="price">${th("plan.corp_price")}</div><p class="muted">${th("plan.corp_sub")}</p><ul>` +
         li("pc.1") + li("pc.2") + li("pc.3") + li("pc.4") + li("pc.5") +
         `</ul><div class="actions"><a class="btn btn-secondary btn-block" href="${contact}">${th("btn.contact")}</a></div></div></div>` +
       `<div class="card"><h3>${th("cmp.title")}</h3><div class="table-wrap"><table class="table compare"><thead><tr><th>${th("cmp.feature")}</th>` +
-        `<th>${th("cmp.guest")}</th><th>Basic</th><th>⭐ Premium</th></tr></thead><tbody>${cmp}</tbody></table></div></div>`);
+        `<th>${th("cmp.guest")}</th><th>Basic</th><th>Premium</th></tr></thead><tbody>${cmp}</tbody></table></div></div>`);
   }
 
   async function startTrial() {
     if (!B.user) { go("account", { next: current || "pricing" }); return; }
     try {
       const me = await B.startTrial();
-      toast("⭐ " + t("trial.ok", { date: I.fmtDate(me.premium_until) }), "safe");
+      toast(t("trial.ok", { date: I.fmtDate(me.premium_until) }), "safe");
       rerender();
     } catch (e) { toast(errText(e), "warning"); }
   }
@@ -548,7 +575,7 @@
       const r = await B.submitPayment({ plan, receipt, file });
       html(msg, notice("safe", th("co.sent", { id: r.id })) + `<p><a class="btn btn-secondary" href="#account">${th("nav.account")}</a></p>`);
       form.reset();
-      if (r.mailed) toast("✉️ " + t("mail.sent"), "safe");
+      if (r.mailed) toast(t("mail.sent"), "safe");
     } catch (e) {
       html(msg, notice("danger", esc(errText(e))));
     } finally { btn.disabled = false; }
@@ -662,7 +689,7 @@
 
   const newPassForm = (titleKey) => `<form data-form="newpass" class="newpass" novalidate><h3>${th(titleKey)}</h3>` +
     `<div class="pass"><input type="password" autocomplete="new-password" maxlength="72" placeholder="${esc(t("ph.newpass"))}" aria-label="${esc(t("ph.newpass"))}" id="newPass">` +
-    `<button type="button" data-action="eye" data-arg="newPass" aria-label="${esc(t("btn.show_pass"))}">👁</button></div>` +
+    `<button type="button" data-action="eye" data-arg="newPass" aria-label="${esc(t("btn.show_pass"))}">${icon("eye")}</button></div>` +
     `<button class="btn btn-primary" type="submit">${th("btn.save_pass")}</button><div class="form-msg" aria-live="polite"></div></form>`;
 
   function renderAccount(params) {
@@ -689,13 +716,13 @@
     if (recovery) { html(accBox, `<div class="card">${newPassForm("acc.new_pass_title")}</div>`); return; }
     const daysLeft = me.premium_until ? Math.max(0, Math.ceil((new Date(me.premium_until) - Date.now()) / 86400000)) : 0;
     const planHtml = me.is_premium
-      ? `<p class="price-line">⭐ <b>${th("acc.plan_premium", { date: I.fmtDate(me.premium_until) })}</b> <span class="badge b-gold">${th("acc.days_left", { n: daysLeft + " " + I.plural(daysLeft, I.lang === "en" ? ["day", "days"] : ["день", "дня", "дней"]) })}</span></p>` +
+      ? `<p class="price-line">${icon("star")}<b>${th("acc.plan_premium", { date: I.fmtDate(me.premium_until) })}</b> <span class="badge b-gold">${th("acc.days_left", { n: daysLeft + " " + I.plural(daysLeft, I.lang === "en" ? ["day", "days"] : ["день", "дня", "дней"]) })}</span></p>` +
         `<a class="btn btn-secondary btn-sm" href="#checkout?plan=m1">${th("btn.extend")}</a>`
       : `<p><b>${th("acc.plan_basic")}</b></p><div class="row">` +
-        (!me.trial_used ? `<button class="btn btn-gold btn-sm" type="button" data-action="trial">⭐ ${th("btn.trial")}</button>` : "") +
+        (!me.trial_used ? `<button class="btn btn-gold btn-sm" type="button" data-action="trial">${icon("star")}${th("btn.trial")}</button>` : "") +
         `<a class="btn btn-primary btn-sm" href="#pricing">${th("acc.upgrade")}</a></div>`;
     const pct = Math.round((me.web_checks_today / Math.max(1, me.daily_limit)) * 100);
-    const setup = B.setupProblem ? notice("warning", "⚙️ Supabase: SQL-миграция не выполнена (supabase/migrations). Часть функций недоступна.") : "";
+    const setup = B.setupProblem ? notice("warning", "Supabase: SQL-миграция не выполнена (supabase/migrations). Часть функций недоступна.") : "";
     html(accBox,
       `<h1 tabindex="-1">${th("acc.title")}</h1>${setup}<div class="grid-2">` +
       `<div class="card"><h3>${th("acc.profile")}</h3><table class="src-table"><tbody>` +
@@ -703,7 +730,7 @@
       `<tr><td>${th("acc.phone")}</td><td>${esc(u.phone || "—")}</td></tr></tbody></table>` +
       `<div class="row"><button class="btn btn-ghost btn-sm" type="button" data-action="toggle-pass">${th("acc.change_pass")}</button>` +
       `<button class="btn btn-danger btn-sm" type="button" data-action="signout">${th("btn.signout")}</button>` +
-      (me.is_admin ? `<a class="btn btn-secondary btn-sm" href="#admin">🛠 ${th("acc.admin_link")}</a>` : "") + `</div>` +
+      (me.is_admin ? `<a class="btn btn-secondary btn-sm" href="#admin">${icon("tool")}${th("acc.admin_link")}</a>` : "") + `</div>` +
       `<div id="passBox" hidden>${newPassForm("acc.change_pass")}</div></div>` +
       `<div class="card"><h3>${th("acc.plan")}</h3>${planHtml}<h3 class="mt">${th("acc.usage")}</h3>` +
       `<div class="progress${pct >= 100 ? " full" : ""}"><i data-w="${pct}"></i></div>` +
