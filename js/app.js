@@ -563,29 +563,25 @@
     else proBtn = (me.is_premium ? notice("safe", th("plan.active_until", { date: I.fmtDate(me.premium_until) })) : "") +
       `<a class="btn btn-primary btn-block" href="#checkout?plan=${esc(sel.code)}">` +
       (me.is_premium ? `${th("btn.extend")} — ${esc(money(sel.amount))}` : th("btn.buy1", { price: money(sel.amount) })) + `</a>`;
-    const contact = esc("mailto:" + (CFG.CONTACT_EMAIL || "corporate@fraudshield.kz") + "?subject=Qalqan%20Business");
     const yes = "__yes__", no = "—";
     const cv = (v) => (v === yes ? icon("check", "yes") : v === "__yes_ai__" ? icon("check", "yes") + " Gemini" : esc(v));
     const cmp = [
       ["cmp.rules", yes, yes, yes], ["cmp.basic_online", yes, yes, yes],
       ["cmp.full_online", no, String(me.free_limit), String(me.premium_limit)], ["cmp.content", no, no, yes],
-      ["cmp.qr", no, no, yes], ["cmp.ai", t("cmp.basic_ai"), t("cmp.basic_ai"), "__yes_ai__"],
+      ["cmp.qr", no, no, yes], ["cmp.ai", t("cmp.basic_ai"), "__yes_ai__", "__yes_ai__"],
       ["cmp.history", no, yes, yes], ["cmp.email", no, yes, yes],
     ].map((r) => `<tr><td>${th(r[0])}</td><td>${cv(r[1])}</td><td>${cv(r[2])}</td><td><b>${cv(r[3])}</b></td></tr>`).join("");
     html(body,
-      `<div class="plans">` +
+      `<div class="plans plans-2">` +
       `<div class="card plan"><h2>${th("plan.basic")}</h2><div class="price">${esc(money(0))}</div><p class="muted">${th("plan.free")}</p><ul>` +
-        li("pb.1") + li("pb.2") + li("pb.3", { free: me.free_limit }) + li("pb.4") + li("pb.5") + li("pb.no1", 0, 1) + li("pb.no2", 0, 1) + li("pb.no3", 0, 1) +
+        li("pb.1") + li("pb.2") + li("pb.3", { free: me.free_limit }) + li("pb.ai") + li("pb.4") + li("pb.5") + li("pb.no1", 0, 1) + li("pb.no3", 0, 1) +
         `</ul><div class="actions">${basicBtn}</div></div>` +
       `<div class="card plan plan-pro"><span class="ribbon">${th("plan.ribbon")}</span><h2>${th("plan.premium")}</h2>` +
         `<div class="seg period" role="group" aria-label="${esc(t("co.plan"))}">${seg}</div>` +
         `<div class="price">${esc(money(sel.amount))} <small>${th("plan.per_" + sel.code)}</small></div>` +
         `<p class="muted">${esc(daysText(sel.days))} · ${th("plan.per_day", { price: perDay(sel) })}</p><ul>` +
-        li("pp.1") + li("pp.2", { premium: me.premium_limit }) + li("pp.3") + li("pp.4") + li("pp.5") + li("pp.6") +
-        `</ul><div class="actions">${proBtn}</div></div>` +
-      `<div class="card plan"><h2>${th("plan.corp")}</h2><div class="price">${th("plan.corp_price")}</div><p class="muted">${th("plan.corp_sub")}</p><ul>` +
-        li("pc.1") + li("pc.2") + li("pc.3") + li("pc.4") + li("pc.5") +
-        `</ul><div class="actions"><a class="btn btn-secondary btn-block" href="${contact}">${th("btn.contact")}</a></div></div></div>` +
+        li("pp.1") + li("pp.2", { premium: me.premium_limit }) + li("pp.3") + li("pp.4") + li("pp.6") +
+        `</ul><div class="actions">${proBtn}</div></div></div>` +
       `<div class="card"><h3>${th("cmp.title")}</h3><div class="table-wrap"><table class="table compare"><thead><tr><th>${th("cmp.feature")}</th>` +
         `<th>${th("cmp.guest")}</th><th>Basic</th><th>Premium</th></tr></thead><tbody>${cmp}</tbody></table></div></div>`);
   }

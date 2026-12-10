@@ -1,7 +1,7 @@
 // Qalqan — Edge Function "chat": AI-помощник по кибербезопасности на Google Gemini.
 //
 // Сайт вызывает: supabase.functions.invoke("chat", { body: { text, history, context, lang } })
-// Ответ: { answer }. Доступ только для Premium — проверяется на сервере (fs_me), а не в браузере.
+// Ответ: { answer }. Доступ — для любого вошедшего пользователя (бесплатно); заблокированным — нет.
 //
 // Секреты: GEMINI_API_KEY (Google AI Studio → Get API key),
 //          GEMINI_MODEL — необязательно, по умолчанию gemini-flash-latest
@@ -80,7 +80,6 @@ Deno.serve(async (req: Request) => {
   const me = await rpc("fs_me", auth, req.headers.get("apikey") || SUPABASE_ANON_KEY);
   if (!me.ok) return json({ error: "auth_required" }, 401);
   if (me.data?.banned) return json({ error: "banned" }, 403);
-  if (!me.data?.is_premium) return json({ error: "premium_required" }, 403);
 
   // Номера карт не отправляем в Google даже случайно
   const clean = (s: unknown) => String(s ?? "").replace(/\d(?:[ -]?\d){12,18}/g, "[номер скрыт]");

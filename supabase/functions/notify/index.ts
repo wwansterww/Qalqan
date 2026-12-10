@@ -113,8 +113,8 @@ function buildMails(kind: string, d: Any, lang: string): Mail[] {
         html: layout(en ? "Premium is active" : "Premium активирован",
           p(en ? `Your payment for ${esc(planName(d.plan, "en"))} has been confirmed.` : `Оплата: ${esc(planName(d.plan, "ru"))} — подтверждена.`) +
           table([[en ? "Active until" : "Действует до", date(d.premium_until, lang)], [en ? "Amount" : "Сумма", money(d.amount)], [en ? "Order" : "Заказ", d.code || "—"]]) +
-          p(en ? "QR scanner, AI assistant, page content analysis and 300 online checks per day are now available."
-            : "Теперь доступны QR-сканер, AI-помощник, анализ содержимого страниц и 300 онлайн-проверок в день."),
+          p(en ? "The QR scanner, page content analysis and 300 online checks per day are now available."
+            : "Теперь доступны QR-сканер, анализ содержимого страниц и 300 онлайн-проверок в день."),
           { href: APP_URL + "#home", label: en ? "Open Qalqan" : "Открыть Qalqan" }, foot),
         text: en ? `Payment confirmed. Premium until ${date(d.premium_until, "en")}.` : `Оплата подтверждена. Premium до ${date(d.premium_until, "ru")}.`,
       }

@@ -28,8 +28,8 @@
       ru: "Фишинг — это обман, при котором мошенники выдают себя за банк, магазин или знакомого, чтобы получить пароли, данные карты или деньги.\nПризнаки: спешка и угрозы, неожиданный выигрыш, странный адрес сайта, просьба назвать код.",
       en: "Phishing is when scammers pretend to be a bank, shop or someone you know to get passwords, card data or money.\nWarning signs: urgency and threats, surprise prizes, odd web addresses, requests for codes." },
     { keys: /премиум|premium|оплат|купить|подписк|тариф|pay|price|buy|trial|пробн/i,
-      ru: () => `Premium: неделя — ${App.price("w1")}, месяц — ${App.price("m1")}, год — ${App.price("y1")} (вкладка «Тарифы»). Бесплатного пробного периода нет. В Premium: ${B.me.premium_limit} полных онлайн-проверок в день вместо ${B.me.free_limit}, анализ содержимого страниц, QR-сканер и AI-помощник. Как оплатить: оформите заказ — получите код, переведите сумму на карту с этим кодом в комментарии и прикрепите чек. Подписка включится, когда администратор подтвердит перевод.`,
-      en: () => `Premium: a week — ${App.price("w1")}, a month — ${App.price("m1")}, a year — ${App.price("y1")} (see “Pricing”). There is no free trial. It gives ${B.me.premium_limit} full online checks per day instead of ${B.me.free_limit}, page content analysis, the QR scanner and the AI assistant. To pay, create an order, transfer the amount to the card with the order code in the comment and attach the receipt. The subscription starts when an administrator confirms the transfer.` },
+      ru: () => `Premium: неделя — ${App.price("w1")}, месяц — ${App.price("m1")}, год — ${App.price("y1")} (вкладка «Тарифы»). Бесплатного пробного периода нет. В Premium: ${B.me.premium_limit} полных онлайн-проверок в день вместо ${B.me.free_limit}, анализ содержимого страниц и QR-сканер. AI-помощник бесплатен для всех. Как оплатить: оформите заказ — получите код, переведите сумму на карту с этим кодом в комментарии и прикрепите чек. Подписка включится, когда администратор подтвердит перевод.`,
+      en: () => `Premium: a week — ${App.price("w1")}, a month — ${App.price("m1")}, a year — ${App.price("y1")} (see “Pricing”). There is no free trial. It gives ${B.me.premium_limit} full online checks per day instead of ${B.me.free_limit}, page content analysis and the QR scanner. The AI assistant is free for everyone. To pay, create an order, transfer the amount to the card with the order code in the comment and attach the receipt. The subscription starts when an administrator confirms the transfer.` },
     { keys: /ссылк|сайт|link|website|url/i,
       ru: "Вставьте ссылку или весь текст SMS прямо сюда — я проверю их по правилам и онлайн-базам угроз. Не открывайте подозрительную ссылку.",
       en: "Paste the link or the whole SMS here and I will check it with rules and online threat databases. Do not open a suspicious link." },
@@ -110,7 +110,8 @@
     return el;
   }
 
-  const aiAvailable = () => !!(B.user && B.me.is_premium && B.online);
+  // AI-помощник бесплатен для всех вошедших пользователей (гостям — ответы по правилам)
+  const aiAvailable = () => !!(B.user && B.online && !B.me.banned);
 
   async function send(raw, state) {
     const text = maskCards(String(raw || "").trim()).slice(0, 1500);
@@ -154,10 +155,8 @@
     const note = $("#chatNote");
     if (aiAvailable()) { note.className = "notice safe"; note.textContent = t("as.ai_note"); return; }
     note.className = "notice";
-    if (B.me.is_premium) { note.textContent = t("as.basic_note"); return; } // демо-режим без сервера
-    const btn = !B.user ? `<a class="btn btn-gold btn-sm" href="#account?next=pricing">${th("lock.login")}</a>`
-      : `<a class="btn btn-gold btn-sm" href="#pricing">${th("lock.trial")}</a>`;
-    App.html(note, `${th("as.basic_note")}<br>${btn}`);
+    if (B.user || B.mode !== "cloud") { note.textContent = t("as.basic_note"); return; } // заблокирован или демо-режим
+    App.html(note, `${th("as.guest_note")}<br><a class="btn btn-primary btn-sm" href="#account?next=assistant">${th("top.login")}</a>`);
   }
 
   App.page("assistant", () => {
