@@ -1,0 +1,834 @@
+/* Qalqan — страница входа.
+   Разметка и анимации повторяют страницу входа JUZ40 Copilot; изменены только цвета (палитра Qalqan) и тексты.
+   Порядок как в оригинале: базовые стили (static/style.css), затем тема страницы (встроенный <style>). */
+
+/* ── Reset & Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue:       #2FA37F;
+  --blue-dark:  #1F7A5F;
+  --blue-light: #E4F4EE;
+  --teal:       #1F7A5F;
+  --teal-br:    #86D9BC;
+  --green:      #2E7D5B;
+  --green-bg:   #E6F4EA;
+  --yellow-bg:  #FEF9E7;
+  --red:        #C0504A;
+  --red-bg:     #FBEBEA;
+  --grey-50:    #F0F8F4;
+  --grey-100:   #F5FBF8;
+  --grey-200:   #DCE9E3;
+  --grey-300:   #C9DDD4;
+  --grey-400:   #93A39D;
+  --grey-600:   #5E6F69;
+  --grey-700:   #41564F;
+  --grey-800:   #22382F;
+  --text:       #12302A;
+  --radius:     10px;
+  --radius-sm:  7px;
+  --shadow-xs:  0 1px 2px rgba(0,0,0,.06);
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.08), 0 1px 6px rgba(0,0,0,.05);
+  --shadow:     0 2px 4px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+  --shadow-md:  0 4px 8px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06);
+  --tr: all .16s cubic-bezier(.4,0,.2,1);
+}
+
+body {
+  font-family: "Qalqan Sans", "Segoe UI", system-ui, sans-serif;
+  background: var(--grey-100);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════════════════════════ */
+.login-body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: "Qalqan Sans", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 18% 18%, rgba(47,163,127,0.12), transparent 26%),
+    radial-gradient(circle at 78% 72%, rgba(47,163,127,0.10), transparent 36%),
+    #F5FBF8;
+}
+
+.login-body::before {
+  content: "";
+  position: fixed;
+  inset: 28px 38px;
+  border-radius: 28px;
+  border: 1px solid rgba(255,255,255,0.07);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.026) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px);
+  background-size: 110px 110px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.login-body::after {
+  content: "";
+  position: fixed;
+  inset: 28px 38px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at center, transparent 0%, rgba(47,163,127,0.05) 86%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.login-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: lpFade 1.6s ease .2s forwards;
+}
+@keyframes lpFade { to { opacity: 1; } }
+
+.login-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.login-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: .6;
+  animation: lpOrb 24s ease-in-out infinite;
+}
+.login-orb.o1 {
+  width: 480px; height: 480px; top: -110px; left: -120px;
+  background: radial-gradient(circle, rgba(72,196,152,.10), transparent 70%);
+}
+.login-orb.o2 {
+  width: 380px; height: 380px; bottom: -90px; right: -100px;
+  background: radial-gradient(circle, rgba(47,163,127,.09), transparent 70%);
+  animation-delay: -7s; animation-duration: 28s;
+}
+.login-orb.o3 {
+  width: 320px; height: 320px; top: 42%; right: 24%;
+  background: radial-gradient(circle, rgba(72,196,152,.07), transparent 70%);
+  animation-delay: -14s; animation-duration: 32s;
+}
+@keyframes lpOrb {
+  0%, 100% { transform: translate(0, 0)       scale(1);    opacity: .6; }
+  33%      { transform: translate(70px, -50px) scale(1.15); opacity: .85; }
+  66%      { transform: translate(-45px, 70px) scale(.9);  opacity: .5; }
+}
+
+/* Водяной знак Qalqan: по контуру букв бежит световой след (.wm-trace) поверх постоянного контура (.wm-base). */
+.bg-watermark {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  opacity: .9;
+}
+.bg-watermark text {
+  font-family: "Qalqan Sans", Arial, sans-serif;
+  font-weight: 900;
+  font-size: 300px;
+  letter-spacing: -14px;
+  fill: none;
+}
+.wm-base {
+  stroke: rgba(31,122,95,0.14);
+  stroke-width: 2;
+  animation: wmBreathe 5s ease-in-out infinite;
+}
+.wm-trace {
+  stroke: rgba(126,226,190,0.92);
+  stroke-width: 2.6;
+  stroke-dasharray: 64 680;
+  stroke-dashoffset: 0;
+  filter:
+    drop-shadow(0 0 6px rgba(14,74,58,0.95))
+    drop-shadow(0 0 14px rgba(14,74,58,0.5));
+  animation: wmTrace 2.6s linear infinite;
+}
+@keyframes wmTrace { to { stroke-dashoffset: -744; } }
+@keyframes wmBreathe { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .wm-trace, .wm-base { animation: none; }
+  .login-particles { display: none; }
+  .login-orb { animation: none; }
+}
+
+.top-runner {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  overflow: hidden;
+  z-index: 3;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.top-runner div {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: topRunnerMove 60s linear infinite reverse;
+}
+
+.top-runner span {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  padding-right: 80px;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(126,226,190,0.65);
+  text-transform: uppercase;
+}
+
+.bottom-runner {
+  position: fixed;
+  left: 0;
+  bottom: 70px;
+  width: 100%;
+  height: 90px;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.22;
+}
+
+.bottom-runner div {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: bottomRunnerMove 54s linear infinite;
+}
+
+.bottom-runner span {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  padding-right: 80px;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(126,226,190,0.55);
+  text-transform: uppercase;
+}
+
+.login-header {
+  position: fixed;
+  top: 58px;
+  left: 78px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 8px;
+  color: var(--blue-dark);
+}
+
+.header-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2FA37F;
+  box-shadow: 0 0 18px rgba(47,163,127,0.7);
+}
+
+.login-main {
+  position: relative;
+  z-index: 5;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 90px 24px;
+}
+
+.login-card {
+  position: relative;
+  z-index: 5;
+  width: 430px;
+  padding: 40px 44px 42px;
+  border-radius: 30px;
+  background: #ffffff;
+  border: 1px solid var(--grey-200);
+  box-shadow:
+    0 36px 90px rgba(18,48,42,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.6);
+  backdrop-filter: blur(24px);
+  animation: cardIn 0.65s ease forwards;
+}
+
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: radial-gradient(circle at top, rgba(47,163,127,0.30), transparent 68%);
+  z-index: -1;
+  filter: blur(32px);
+  opacity: 0.7;
+}
+
+.login-logo {
+  display: block;
+  width: 118px;
+  margin: 0 auto 26px;
+}
+
+.login-card h1 {
+  text-align: center;
+  font-size: 30px;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.mini-subtitle {
+  text-align: center;
+  color: rgba(156,163,175,0.55);
+  font-size: 13px;
+  margin-bottom: 32px;
+}
+
+.error-box {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--red-bg);
+  border: 1px solid rgba(192,80,74,0.3);
+  color: var(--red);
+  font-size: 14px;
+}
+
+.login-body .form-group {
+  margin-bottom: 22px;
+}
+
+.login-body .form-group label {
+  display: block;
+  margin-bottom: 10px;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.login-body .form-group input {
+  width: 100%;
+  height: 58px;
+  padding: 0 18px;
+  border-radius: 15px;
+  border: 1px solid var(--grey-200);
+  background: #F0F8F4;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+  transition: 0.25s;
+}
+
+.login-body .form-group input::placeholder {
+  color: var(--grey-400);
+}
+
+.login-body .form-group input:hover {
+  border-color: var(--grey-300);
+}
+
+.login-body .form-group input:focus {
+  border-color: #2FA37F;
+  box-shadow: 0 0 0 4px rgba(47,163,127,0.18);
+  background: #ffffff;
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap input {
+  padding-right: 54px;
+}
+
+.eye-btn {
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eye-btn:hover {
+  color: #2FA37F;
+}
+
+.login-options {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+  margin-bottom: 26px;
+  font-size: 14px;
+}
+
+.forgot-link {
+  color: #1F7A5F;
+  text-decoration: none;
+  font-weight: 800;
+  transition: 0.2s;
+}
+
+.forgot-link:hover {
+  color: #2FA37F;
+}
+
+.login-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 60px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2FA37F, #1F7A5F);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  box-shadow:
+    0 18px 40px rgba(18,74,58,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.22);
+  transition: 0.25s;
+}
+
+.login-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 50%;
+  height: 100%;
+  background: rgba(255,255,255,0.16);
+  transform: skewX(-25deg);
+  transition: 0.65s;
+}
+
+.login-btn:hover::before {
+  left: 130%;
+}
+
+.login-btn b {
+  transition: 0.25s;
+}
+
+.login-btn:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(180deg, #3DB58E, #24946F);
+  box-shadow:
+    0 24px 50px rgba(47,163,127,0.40),
+    inset 0 1px 0 rgba(255,255,255,0.28);
+}
+
+.login-btn:hover b {
+  transform: translateX(6px);
+}
+
+.login-footer {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  font-size: 12px;
+  color: var(--grey-400);
+}
+
+.support-btn {
+  position: fixed;
+  right: 38px;
+  bottom: 24px;
+  z-index: 6;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid var(--grey-200);
+  box-shadow: var(--shadow-sm);
+  color: var(--blue-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: 0.25s;
+}
+
+.support-btn:hover {
+  color: #48C498;
+  border-color: rgba(72,196,152,0.45);
+  box-shadow: 0 0 22px rgba(72,196,152,0.16);
+}
+
+@keyframes topRunnerMove {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes bottomRunnerMove {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .login-header {
+    top: 38px;
+    left: 28px;
+    font-size: 11px;
+    letter-spacing: 5px;
+  }
+
+  .login-body::before,
+  .login-body::after {
+    inset: 14px;
+    border-radius: 22px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 36px 26px 38px;
+  }
+
+  .login-logo {
+    width: 110px;
+  }
+
+  .login-footer {
+    width: 100%;
+    padding: 0 20px;
+    text-align: center;
+  }
+
+  .support-btn {
+    display: none;
+  }
+
+  .top-runner {
+    top: 50px;
+  }
+
+  .bottom-runner {
+    bottom: 50px;
+  }
+
+  .bottom-runner span,
+  .top-runner span {
+    font-size: 22px;
+  }
+
+  .bg-watermark {
+    font-size: 62vw;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Тема страницы (в оригинале — встроенный <style>), цвета Qalqan
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --cream: #F5FBF8;
+  --cream-soft: #F0F8F4;
+  --denim: #2FA37F;
+  --denim-dark: #1F7A5F;
+  --denim-light: #A8E2CC;
+  --text-main: #12302A;
+  --text-muted: #64807A;
+}
+
+.login-body {
+  background:
+    linear-gradient(rgba(245,251,248,.82), rgba(245,251,248,.82)),
+    radial-gradient(circle at 18% 18%, rgba(47,163,127,.12), transparent 28%),
+    radial-gradient(circle at 78% 72%, rgba(47,163,127,.08), transparent 38%),
+    var(--cream) !important;
+  color: var(--text-main) !important;
+}
+
+.login-body::before {
+  border: 1px solid rgba(47,163,127,.10) !important;
+  background:
+    linear-gradient(90deg, rgba(47,163,127,.03) 1px, transparent 1px),
+    linear-gradient(rgba(47,163,127,.025) 1px, transparent 1px) !important;
+  background-size: 110px 110px !important;
+}
+
+.login-body::after {
+  background:
+    radial-gradient(circle at center, transparent 0%, rgba(47,163,127,.075) 86%) !important;
+}
+
+.login-particles {
+  opacity: .55 !important;
+}
+
+.login-orb {
+  opacity: .42 !important;
+}
+
+.login-orb.o1 {
+  background: radial-gradient(circle, rgba(47,163,127,.14), transparent 70%) !important;
+}
+
+.login-orb.o2 {
+  background: radial-gradient(circle, rgba(31,122,95,.10), transparent 70%) !important;
+}
+
+.login-orb.o3 {
+  background: radial-gradient(circle, rgba(168,226,204,.12), transparent 70%) !important;
+}
+
+.bg-watermark {
+  opacity: .82 !important;
+}
+
+.wm-base {
+  stroke: rgba(47,163,127,.19) !important;
+  stroke-width: 2px !important;
+}
+
+.wm-trace {
+  stroke: rgba(47,163,127,.70) !important;
+  stroke-width: 2.3px !important;
+  filter:
+    drop-shadow(0 0 5px rgba(47,163,127,.42))
+    drop-shadow(0 0 12px rgba(47,163,127,.22)) !important;
+}
+
+.top-runner,
+.bottom-runner {
+  opacity: .10 !important;
+}
+
+.top-runner span,
+.bottom-runner span {
+  -webkit-text-stroke: 1px rgba(47,163,127,.48) !important;
+}
+
+.login-header {
+  color: var(--denim-dark) !important;
+}
+
+.header-dot {
+  background: var(--denim) !important;
+  box-shadow: 0 0 20px rgba(47,163,127,.55) !important;
+}
+
+.login-card {
+  width: 430px !important;
+  padding: 38px 44px 40px !important;
+  background: rgba(255,255,255,.91) !important;
+  border: 1px solid rgba(47,163,127,.22) !important;
+  box-shadow:
+    0 44px 120px rgba(18,48,42,.19),
+    0 10px 34px rgba(47,163,127,.14),
+    inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+
+.login-card::before {
+  background: radial-gradient(circle at top, rgba(47,163,127,.22), transparent 68%) !important;
+  opacity: .55 !important;
+}
+
+/* логотип Qalqan цветной — подкрашивать фильтром, как белый логотип JUZ40, не нужно */
+.login-logo {
+  width: 176px !important;
+  height: auto;
+  margin-bottom: 24px !important;
+}
+.login-logo-link {
+  display: block;
+  border-radius: 14px;
+}
+.login-logo-link:focus-visible,
+.forgot-link:focus-visible,
+.support-btn:focus-visible,
+.eye-btn:focus-visible,
+.login-btn:focus-visible {
+  outline: 3px solid rgba(47,163,127,.45);
+  outline-offset: 3px;
+}
+
+.login-card h1 {
+  color: var(--text-main) !important;
+  margin-bottom: 10px !important;
+}
+
+.subtitle {
+  color: var(--denim) !important;
+  font-weight: 800 !important;
+}
+
+.mini-subtitle {
+  color: var(--text-muted) !important;
+  margin-bottom: 30px !important;
+}
+
+.error-box {
+  background: #FBEBEA !important;
+  border: 1px solid rgba(192,80,74,.3) !important;
+  color: #C0504A !important;
+}
+
+/* то же окно сообщения, но для хороших новостей (письмо отправлено) */
+.error-box.ok {
+  background: #E8F6F0 !important;
+  border-color: rgba(47,163,127,.35) !important;
+  color: #1F7A5F !important;
+}
+
+.login-body .form-group {
+  margin-bottom: 20px !important;
+}
+
+.login-body .form-group label {
+  color: var(--text-muted) !important;
+}
+
+.login-body .form-group input {
+  height: 52px !important;
+  background: var(--cream-soft) !important;
+  border: 1px solid rgba(47,163,127,.24) !important;
+  color: var(--text-main) !important;
+}
+
+.login-body .form-group input::placeholder {
+  color: rgba(18,48,42,.42) !important;
+}
+
+.login-body .form-group input:hover {
+  border-color: rgba(47,163,127,.50) !important;
+}
+
+.login-body .form-group input:focus {
+  background: #ffffff !important;
+  border-color: var(--denim) !important;
+  box-shadow:
+    0 0 0 4px rgba(47,163,127,.15),
+    0 8px 22px rgba(47,163,127,.10) !important;
+}
+
+.eye-btn {
+  color: var(--text-muted) !important;
+}
+
+.eye-btn:hover {
+  color: var(--denim) !important;
+}
+
+.forgot-link {
+  color: var(--denim-dark) !important;
+}
+
+.forgot-link:hover {
+  color: var(--denim) !important;
+}
+
+.login-btn {
+  height: 58px !important;
+  background:
+    linear-gradient(
+      180deg,
+      #3DBA92,
+      #2FA37F 52%,
+      #1F7A5F
+    ) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 18px 42px rgba(47,163,127,.38),
+    inset 0 1px 0 rgba(255,255,255,.32) !important;
+}
+
+.login-btn:hover {
+  background:
+    linear-gradient(
+      180deg,
+      #4BC59D,
+      #35AC86 52%,
+      #248366
+    ) !important;
+  box-shadow:
+    0 26px 58px rgba(47,163,127,.46),
+    inset 0 1px 0 rgba(255,255,255,.38) !important;
+}
+
+.login-btn[disabled] {
+  opacity: .75;
+  cursor: progress;
+}
+
+/* строка «Нет аккаунта? Зарегистрироваться» под кнопкой */
+.login-signup {
+  margin: 22px 0 0 !important;
+  font-size: 14px !important;
+}
+
+.login-footer {
+  color: rgba(18,48,42,.42) !important;
+}
+
+.support-btn {
+  background: rgba(255,255,255,.92) !important;
+  border: 1px solid rgba(47,163,127,.25) !important;
+  color: var(--denim-dark) !important;
+  box-shadow: 0 14px 36px rgba(18,48,42,.12) !important;
+}
+
+.support-btn:hover {
+  color: var(--denim) !important;
+  border-color: rgba(47,163,127,.5) !important;
+  box-shadow: 0 0 24px rgba(47,163,127,.18) !important;
+}

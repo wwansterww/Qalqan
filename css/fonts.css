@@ -1,0 +1,25 @@
+/* Qalqan — фирменный шрифт.
+   «Qalqan Sans» = JUZ40 FONTS (специальная версия TT Norms Pro для ТОО «JUZ40 EDUCATION», © TypeType),
+   используется с разрешения JUZ40. Если шрифт установлен в системе, файлы не скачиваются.
+   Веб-версии (WOFF, только нужные символы) — в папке fonts/; другим проектам их не копируйте. */
+@font-face {
+  font-family: "Qalqan Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("JUZ40 FONTS Regular"), local("JUZ40FONTS-Rg"), url("../fonts/juz40-regular.woff") format("woff");
+}
+@font-face {
+  font-family: "Qalqan Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local("JUZ40 FONTS Medium"), local("JUZ40FONTS-Md"), url("../fonts/juz40-medium.woff") format("woff");
+}
+@font-face {
+  font-family: "Qalqan Sans";
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: local("JUZ40 FONTS Bold"), local("JUZ40FONTS-Bd"), url("../fonts/juz40-bold.woff") format("woff");
+}

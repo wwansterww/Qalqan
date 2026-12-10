@@ -1,929 +1,282 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FraudShield — Online Protection</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#101d35">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#17243b}
-header{
-  background:#101d35;
-  color:white;
-  padding:20px 5%;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:15px;
-}
-
-nav{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:5px;
-  width:100%;
-}
-
-nav button{
-  background:#20324e;
-  border:0;
-  color:white;
-  padding:10px 12px;
-  border-radius:8px;
-  cursor:pointer;
-  font-size:14px;
-}
-
-nav button:hover{
-  color:#55d6a4;
-}
-
-@media(max-width:480px){
-  .hero h1{font-size:28px}
-  main{padding:0 12px}
-  .panel,.card{padding:17px}
-  .input-row{flex-direction:column}
-  .input-row button{width:100%}
-  nav button{font-size:12px;padding:9px 10px}
-}
-nav button:hover{color:#55d6a4}
-main{max-width:1050px;margin:35px auto;padding:0 20px}
-.page{display:none}.page.active{display:block}
-.hero{text-align:center;padding:35px 15px}
-.hero h1{font-size:38px;margin-bottom:12px}
-.hero p{color:#65738a;font-size:17px}
-.panel,.card{background:white;border-radius:16px;padding:25px;margin:18px 0;box-shadow:0 5px 20px #1a2b4610}
-.input-row{display:flex;gap:10px;flex-wrap:wrap}
-input{flex:1;min-width:200px;padding:15px;border:1px solid #d5dce7;border-radius:9px;font-size:16px}
-.primary{background:#087f62;color:white;border:0;border-radius:9px;padding:14px 22px;cursor:pointer;font-weight:bold}
-.primary:hover{background:#06684f}
-.secondary{background:#e8f6f1;color:#087f62;border:0;border-radius:9px;padding:12px 17px;cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
-.stat{background:#101d35;color:white;padding:22px;border-radius:13px}
-.stat strong{display:block;font-size:30px;color:#55d6a4;margin-top:8px}
-.result{margin-top:18px;padding:17px;border-radius:10px;display:none}
-.safe{background:#e5f8ed;color:#17683c}
-.warning{background:#fff1d9;color:#895500}
-.danger{background:#ffe5e5;color:#a32626}
-.muted{color:#718096;font-size:14px}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-td,th{text-align:left;padding:12px;border-bottom:1px solid #e5eaf0;overflow-wrap:anywhere}
-th{color:#63728a}
-.price{font-size:34px;font-weight:bold;color:#087f62}
-footer{text-align:center;padding:30px;color:#7b8797}
-ul{line-height:2}
-.qr-actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
-.qr-preview{display:none;max-width:100%;width:360px;border-radius:12px;margin-top:15px;background:#101d35}
-.qr-file{display:block;margin:14px 0;padding:12px;border:1px dashed #b8c5d6;border-radius:10px;background:#f8fafc}
-.qr-result{overflow-wrap:anywhere}
-.premium-tag{display:inline-block;background:#fff1d9;color:#895500;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-/* Payment demo */
-.demo-banner{background:#fff1d9;color:#895500;padding:14px;border-radius:10px;font-weight:bold}
-.field{display:block;margin:14px 0}
-.field input{display:block;width:100%;margin-top:6px}
-.ok-text{color:#17683c;font-weight:bold}
-.bad-text{color:#a32626;font-weight:bold}
-
-/* AI assistant */
-.chat-box{height:360px;overflow-y:auto;background:#f4f7fb;border-radius:10px;padding:15px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
-.msg{max-width:85%;padding:11px 14px;border-radius:12px;white-space:pre-line;line-height:1.5;overflow-wrap:anywhere}
-.msg.bot{background:white;align-self:flex-start}
-.msg.user{background:#087f62;color:white;align-self:flex-end}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-
-.primary:disabled{background:#9aa8b8;cursor:default}
-.qr-file input{width:100%;min-width:0}
-.stat strong{overflow-wrap:anywhere}
-@media(max-width:480px){td,th{padding:8px 5px;font-size:13px}}
-/* Регистрация */
-.auth-hero,.auth-card{max-width:440px;margin:0 auto}
-.auth-hero{background:linear-gradient(160deg,#101d35,#087f62);color:white;padding:26px 24px 48px;border-radius:18px 18px 0 0}
-.auth-hero h1{margin:0 0 12px;font-size:26px}
-.auth-hero p{margin:0;font-size:24px;font-weight:bold;line-height:1.3}
-.auth-hero span{color:#55d6a4}
-.auth-card{background:#1b2a45;color:white;padding:22px;border-radius:26px;margin-top:-24px;position:relative}
-.tabs{display:flex;background:#263856;border-radius:30px;padding:4px;margin-bottom:16px}
-.tabs button{flex:1;border:0;background:none;color:#b9c5da;padding:13px;border-radius:26px;font-size:15px;font-weight:bold;cursor:pointer}
-.tabs button.on{background:#087f62;color:white}
-.auth-card input{display:block;width:100%;min-width:0;margin:0 0 12px;padding:17px 20px;border:1px solid transparent;border-radius:30px;background:#263856;color:white}
-.auth-card input:focus{outline:none;border-color:#55d6a4}
-.auth-card input::placeholder{color:#9fadc6}
-.pass{position:relative}
-.pass input{padding-right:56px}
-.pass button{position:absolute;right:10px;top:9px;border:0;background:none;font-size:18px;padding:8px;cursor:pointer;opacity:.7}
-.submit{width:100%;border:0;border-radius:30px;background:#087f62;color:white;padding:16px;font-size:16px;font-weight:bold;cursor:pointer}
-.hint{color:#9fadc6;font-size:13px;text-align:center}
-#authForm:not(.signup) .only-up{display:none}
-</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Политика безопасности: свои файлы и четыре библиотеки с CDN (с проверкой SRI), без встроенных скриптов и стилей. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js; style-src 'self'; img-src 'self' data: blob: https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/; font-src 'self'; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"/>
+  <meta name="referrer" content="no-referrer"/>
+  <title data-i18n="ld.meta_title">Qalqan — проверь ссылку до клика</title>
+  <meta name="description" content="Qalqan проверяет ссылки, SMS и QR-коды на мошенничество: правила распознавания фишинга и 9 онлайн-источников угроз. Бесплатно и без регистрации."/>
+  <meta name="theme-color" content="#020607"/>
+  <link rel="canonical" href="https://ayazhan06b-maker.github.io/fraudshield/"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="Qalqan"/>
+  <meta property="og:title" content="Qalqan — проверь ссылку до клика"/>
+  <meta property="og:description" content="Проверка ссылок, SMS и QR-кодов по 9 онлайн-источникам угроз. Бесплатно и без регистрации."/>
+  <meta property="og:url" content="https://ayazhan06b-maker.github.io/fraudshield/"/>
+  <meta property="og:image" content="https://ayazhan06b-maker.github.io/fraudshield/og-image.jpg"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta property="og:locale" content="ru_RU"/>
+  <meta property="og:locale:alternate" content="en_US"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" href="icon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"/>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+  <link rel="stylesheet" href="css/fonts.css"/>
+  <link rel="stylesheet" href="css/landing.css"/>
+  <!-- Облегчённый режим и переходы из писем — до отрисовки страницы -->
+  <script src="js/landing-boot.js"></script>
+  <script id="threeLib" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" integrity="sha384-O55L/6rhHr9CFvrxqv5luxOCcmVaBmETbZbJDP+Do8T0pztTACsFBD/IXCNkj7DV" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="config.js" defer></script>
+  <script src="js/analyzer.js" defer></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/landing.js" defer></script>
 </head>
+
 <body>
 
-<header>
-  <div class="logo">🛡 FraudShield</div>
-  <nav>
-    <button onclick="showPage('home')">Home</button>
-    <button id="navQr" onclick="showPage('qr')">QR Scanner 🔒</button>
-    <button onclick="showPage('dashboard')">Dashboard</button>
-    <button onclick="showPage('pricing')">Pricing</button>
-    <button onclick="showPage('transactions')">Transactions</button>
-    <button id="navAssistant" onclick="showPage('assistant')">AI Assistant 🔒</button>
-    <button onclick="showPage('about')">About</button>
-    <button id="navAccount" onclick="showPage('account')" hidden>Войти</button>
-  </nav>
-</header>
+  <a class="skip" href="#top" data-i18n="ld.skip">Перейти к содержимому</a>
 
-<main>
+  <!-- preloader -->
 
-<section id="home" class="page active">
-  <div class="hero">
-    <h1>Stay Safe Online</h1>
-    <p>Check suspicious links before you click them.</p>
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-col"></div><div class="loader-col"></div><div class="loader-col"></div>
+    <div class="loader-col"></div><div class="loader-col"></div><div class="loader-col"></div>
   </div>
-  <div class="panel">
-    <h2>🔍 Link Security Checker</h2>
-    <p class="muted">Paste a website URL to check for suspicious signs.</p>
-    <div class="input-row">
-      <input id="urlInput" placeholder="https://example.com">
-      <button class="primary" onclick="checkURL()">Check Link</button>
+  <div class="loader-mid" id="loaderMid" aria-hidden="true">
+    <div class="loader-logo">Qal<b>qan</b></div>
+    <div class="loader-bar"><i id="loaderFill"></i></div>
+    <div class="loader-count"><span id="loaderNum">0</span>%</div>
+  </div>
+
+  <!-- cursor -->
+
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- background -->
+
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+
+  <!-- header -->
+
+  <header class="hdr" id="hdr">
+    <div class="shell">
+      <a href="#top" class="brand" aria-label="Qalqan">
+        <span class="mark"><img src="mark-white.svg" alt="" width="22" height="22"/></span>
+        <span>Qal<b>qan</b></span>
+      </a>
+      <nav class="nav" aria-label="Qalqan">
+        <a href="#features" class="navlink" data-i18n="ld.nav_features">Возможности</a>
+        <a href="#how" class="navlink" data-i18n="ld.nav_how">Как это работает</a>
+        <a href="#subjects" class="navlink" data-i18n="ld.nav_checks">Что проверяем</a>
+        <div class="lang-sw" role="group" aria-label="Язык / Language">
+          <button type="button" data-lang="ru">RU</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <a href="login.html" class="btn btn-primary magnetic"><span data-i18n="ld.login">Войти</span> <span class="arr">→</span></a>
+      </nav>
     </div>
-    <div id="result" class="result"></div>
-  </div>
-  <div class="stats">
-    <div class="stat">Total checks<strong id="homeCount">0</strong></div>
-    <div class="stat">Safe links<strong id="homeSafe">0</strong></div>
-    <div class="stat">Risky links<strong id="homeRisk">0</strong></div>
-  </div>
-</section>
+  </header>
 
-<section id="qr" class="page">
-  <h1>QR Code Security Scanner</h1>
-  <p class="muted">Scan a QR code with your camera or choose an image from your device.</p>
-  <div class="panel">
-    <div class="premium-tag">⭐ PREMIUM FEATURE</div>
-    <h2>Scan QR Code</h2>
-    <p>FraudShield reads the QR code and checks whether its content contains a suspicious website link.</p>
-    <div class="qr-actions">
-      <button class="primary" onclick="startCamera()">📷 Open Camera</button>
-      <button class="secondary" onclick="stopCamera()">Stop Camera</button>
-    </div>
-    <label class="qr-file">
-      <b>Upload QR image from your gallery</b><br>
-      <span class="muted">Choose one image. FraudShield only reads the selected file.</span>
-      <input id="qrFile" type="file" accept="image/*" onchange="scanQRFile(event)" style="display:block;margin-top:10px">
-    </label>
-    <video id="qrVideo" class="qr-preview" playsinline></video>
-    <canvas id="qrCanvas" hidden></canvas>
-    <div id="qrResult" class="result qr-result"></div>
-  </div>
-  <div class="panel">
-    <h3>How it protects you</h3>
-    <ul>
-      <li>Reads the information encoded in a QR code.</li>
-      <li>Analyzes website links using FraudShield's URL warning rules.</li>
-      <li>Shows the decoded text or link and explains possible warning signs.</li>
-      <li>Does not automatically open the link.</li>
-    </ul>
-    <p class="muted"><b>Privacy:</b> Camera access is requested only after you press “Open Camera”. Photo access is limited to the image you select. This prototype processes the image in your browser.</p>
-    <p class="muted"><b>Note:</b> A QR code usually stores text or a link, not the image itself. If it links to an image or file, this prototype checks the destination URL, but does not download or inspect the file.</p>
-  </div>
-</section>
+  <!-- intro: premium earth landing -->
 
-<section id="dashboard" class="page">
-  <h1>Dashboard</h1>
-  <p class="muted">Your online security activity.</p>
-  <div class="stats">
-    <div class="stat">Total checks<strong id="dashCount">0</strong></div>
-    <div class="stat">Safe links<strong id="dashSafe">0</strong></div>
-    <div class="stat">Risky links<strong id="dashRisk">0</strong></div>
-  </div>
-  <div class="panel">
-    <h2>Recent Activity</h2>
-    <div id="recent">No checks yet.</div>
-  </div>
-</section>
-
-<section id="pricing" class="page">
-  <h1>Choose Your Plan</h1>
-  <p class="muted">Security solutions for individuals and businesses.</p>
-
-  <div class="stats">
-
-    <!-- BASIC PLAN -->
-    <div class="card">
-      <h2>Basic</h2>
-      <div class="price">₸0</div>
-      <p>Free forever</p>
-      <ul>
-        <li>Basic link checks</li>
-        <li>Risk indicators</li>
-      </ul>
-      <button id="basicBtn" class="primary" onclick="basicInfo()">Current Plan</button>
-    </div>
-
-    <!-- PREMIUM PLAN -->
-    <div class="card">
-      <h2>Premium</h2>
-      <div class="price">₸1,990</div>
-      <p>1 месяц</p>
-      <div class="price">₸4,990</div>
-      <p>3 месяца</p>
-      <ul>
-        <li>Advanced link protection</li>
-        <li>QR code scanner (camera and image upload)</li>
-        <li>QR destination link analysis</li>
-        <li>AI Assistant (demo)</li>
-        <li>Detailed security reports</li>
-        <li>Priority support</li>
-      </ul>
-      <div class="qr-actions">
-        <button id="premiumBtn" class="primary" onclick="openCheckout('m1')">1 месяц</button>
-        <button id="premium3Btn" class="primary" onclick="openCheckout('m3')">3 месяца</button>
+  <section class="intro-wrap" id="introWrap" aria-label="Qalqan">
+    <div class="intro" id="intro">
+      <div class="intro-stars" aria-hidden="true"></div>
+      <div class="depth-stars" aria-hidden="true"></div>
+      <div class="intro-sun" id="introSun" aria-hidden="true"></div>
+      <div class="intro-topline" aria-hidden="true">Qalqan Anti-Fraud</div>
+      <div class="intro-bgword" id="introBgword" aria-hidden="true">QALQAN</div>
+      <div class="intro-orbit" aria-hidden="true"></div>
+      <div class="earth-canvas-wrapper" aria-hidden="true">
+        <div class="earth-canvas-anim" id="earthAnim">
+          <canvas class="earth-canvas" id="earthCanvas"></canvas>
+        </div>
       </div>
+      <div class="intro-planet-mask" aria-hidden="true"></div>
+      <div class="intro-scan" id="introScan" aria-hidden="true"></div>
+      <div class="intro-blackout" id="introBlackout" aria-hidden="true"></div>
+      <div class="intro-overview" id="introOverview" aria-hidden="true">
+        <div class="overview-label">Threat overview</div>
+        <h2 class="overview-title"><span>THREAT</span><span>CONTROL</span></h2>
+        <div class="overview-stats" aria-hidden="true">
+          <div class="overview-stat"><b>9</b><span>Sources</span></div>
+          <div class="overview-stat"><b>30</b><span>Brands</span></div>
+          <div class="overview-stat"><b>24/7</b><span>Online</span></div>
+        </div>
+        <div class="overview-actions">
+          <div class="overview-action"><strong>Scan</strong><small>Links, SMS &amp; QR codes</small></div>
+          <div class="overview-action"><strong>Verify</strong><small>9 live threat sources</small></div>
+          <div class="overview-action"><strong>Protect</strong><small>Clear verdict &amp; advice</small></div>
+        </div>
+        <div class="overview-launch">Enter Qalqan system <svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l0 14"/><path d="M18 13l-6 6"/><path d="M6 13l6 6"/></svg></div>
+      </div>
+      <div class="intro-content" id="introContent">
+        <div class="intro-logo"><img src="logo-white.svg" alt="Qalqan" width="420" height="100"/></div>
+        <p class="intro-sub" data-i18n="ld.intro_sub">Защита от онлайн-мошенников</p>
+        <p class="intro-description" data-i18n="ld.intro_desc">Ссылки. SMS. QR-коды. Проверка до клика.</p>
+      </div>
+      <div class="intro-info" aria-hidden="true">
+        <div class="intro-kicker"><b>9</b><span>Sources</span></div>
+        <div class="intro-centerline"></div>
+        <div class="intro-kicker right"><span>Brands</span><b>30</b></div>
+      </div>
+      <div class="intro-hint" id="introHint" aria-hidden="true"><span class="scroll-pill">SCROLL TO START</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></div>
     </div>
+  </section>
+  <!-- hero -->
+  <main>
+    <section class="hero" id="top" tabindex="-1">
+      <div class="shell">
+        <span class="eyebrow fade-up"><span class="dot"></span> <span data-i18n="ld.eyebrow">Qalqan · проверка ссылок и SMS</span></span>
+        <h1>
+          <span class="line"><span class="line-i swap" data-swap data-i18n="ld.h1_1">Проверь</span></span>
+          <span class="line"><span class="line-i accent swap" data-swap data-i18n="ld.h1_2">ссылку</span></span>
+          <span class="line"><span class="line-i" data-i18n="ld.h1_3">до клика</span></span>
+        </h1>
+        <div class="hero-grid">
+          <div>
+            <p class="hero-lead fade-up" data-i18n="ld.lead">Qalqan проверяет ссылки, SMS и QR-коды по правилам и 9 онлайн-источникам угроз — и за секунды объясняет простыми словами, можно ли нажимать. Бесплатно и без регистрации.</p>
+            <div class="hero-cta fade-up">
+              <a href="app.html#home" class="btn btn-primary btn-lg magnetic"><span data-i18n="ld.cta_check">Проверить ссылку</span> <span class="arr">→</span></a>
+              <a href="#features" class="btn btn-ghost btn-lg" data-i18n="ld.nav_features">Возможности</a>
+            </div>
+          </div>
+          <div class="hero-side">
+            <div class="hero-desc fade-up"><p data-i18n="ld.desc1">Что делает</p><p data-i18n="ld.desc2">Ссылки · SMS · QR-коды</p><p data-i18n="ld.desc3">Вердикт · причины · советы</p></div>
+            <div class="preview fade-up" id="preview">
+              <div class="pv-top"><b id="pvHost">kaspi-bonus.xyz/verify</b><span class="pill danger" id="pvPill">опасно</span></div>
+              <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="pv-row"><span data-i18n="ld.pv_risk">Риск</span><b class="red" id="pvScore">90/100</b></div>
+              <div class="pv-row mt7"><span data-i18n="ld.pv_signs">Признаков мошенничества</span><b id="pvSigns">4</b></div>
+            </div>
+            <a href="app.html#home" class="circle-badge magnetic" aria-label="Проверить ссылку" data-i18n-aria="ld.cta_check">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><path id="cp" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
+                <text><textPath href="#cp" startOffset="0" data-i18n="ld.badge">ПРОВЕРИТЬ ССЫЛКУ • QALQAN • </textPath></text>
+              </svg>
+              <span class="c-arr"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7l-10 10"/><path d="M8 7l9 0l0 9"/></svg></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <!-- CORPORATE PLAN -->
-    <div class="card">
-      <h2>Corporate Solution</h2>
-      <div class="price">₸990,000</div>
-      <p>Business solution</p>
-      <ul>
-        <li>Corporate cybersecurity protection</li>
-        <li>Multiple employee accounts</li>
-        <li>Advanced link monitoring</li>
-        <li>Detailed security reports</li>
-        <li>Dedicated technical support</li>
-        <li>Business security management</li>
-      </ul>
-      <button class="primary"
-        onclick="alert('Contact us: corporate@fraudshield.kz')">
-        Contact Sales
-      </button>
-    </div>
-
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span>
+    <span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span><span data-i18n="ld.marquee">Проверь до клика</span>
   </div>
-</section>
+</div>
 
-<!-- DEMO CHECKOUT (Premium only) -->
-<section id="checkout" class="page">
-  <h1 id="checkoutTitle">Premium — Demo Payment</h1>
-  <label class="field">Тариф
-    <select id="planSelect" onchange="selectPlan(this.value)" style="display:block;padding:12px;margin-top:6px;font-size:16px">
-      <option value="m1">1 месяц — ₸1,990</option>
-      <option value="m3">3 месяца — ₸4,990</option>
-    </select>
-  </label>
-  <div id="realCheckout" class="panel" hidden>
-    <p>1. Выберите тариф выше и переведите деньги.</p>
-    <p><a id="payLink" class="primary" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" hidden>Оплатить через Kaspi</a></p>
-    <p>Карта для перевода:<br><b id="cardNumber" style="font-size:22px"></b><br><span id="cardOwner"></span></p>
-    <p>2. Прикрепите чек и напишите его номер.</p>
-    <label class="field">Чек (фото или PDF)<input id="receiptFile" type="file" accept="image/*,application/pdf"></label>
-    <label class="field">Номер чека<input id="receiptInput" maxlength="64" autocomplete="off"></label>
-    <button id="receiptBtn" class="primary">Подтвердить</button>
-    <button class="secondary" onclick="showPage('pricing')">Назад</button>
-    <div id="realResult" class="result" role="status"></div>
-  </div>
-  <div class="panel" id="demoCheckout">
-    <div class="demo-banner">⚠️ ДЕМО-РЕЖИМ. Настоящие деньги не списываются. Не вводите данные настоящей карты.</div>
-        <p><b>Демо-баланс:</b> <span class="demoBalance"></span></p>
-    <p class="muted">
-      Вымышленные тестовые карты:<br>
-      <b>0000 0000 0000 0001</b> — успешная оплата<br>
-      <b>0000 0000 0000 0002</b> — отказ банка (симуляция)
+<section class="sec manifesto">
+  <div class="shell">
+    <span class="sec-label fade-up" data-i18n="ld.why">Зачем</span>
+    <p>
+      <span class="line"><span class="line-i" data-i18n-html="ld.man1">Qalqan — щит от мошенников для каждого,</span></span>
+      <span class="line"><span class="line-i" data-i18n-html="ld.man2">у кого есть <span class="hl">телефон и банковская карта</span>.</span></span>
+      <span class="line"><span class="line-i" data-i18n-html="ld.man3"><span class="mute">Вставьте ссылку или SMS — узнайте правду до клика.</span></span></span>
     </p>
-    <label class="field">Номер тестовой карты
-      <input id="cardInput" inputmode="numeric" maxlength="19" autocomplete="off"
-             placeholder="0000 0000 0000 0001" oninput="formatCard(this)">
-    </label>
-    <button id="payBtn" class="primary" onclick="payPremium()">Pay ₸1,990 (Demo)</button>
-    <button class="secondary" onclick="useTestCard()">Вставить тестовую карту</button>
-    <button class="secondary" onclick="showPage('pricing')">Назад</button>
-    <div id="payResult" class="result" role="status"></div>
+    <div class="stats" id="stats">
+      <div class="stat fade-up"><div class="num"><span class="count" data-to="9">9</span></div><div class="lab" data-i18n="ld.st_sources">Онлайн-источников</div></div>
+      <div class="stat fade-up"><div class="num"><span class="count" data-to="30">30</span></div><div class="lab" data-i18n="ld.st_brands">Брендов распознаём</div></div>
+      <div class="stat fade-up"><div class="num"><span class="count" data-to="3">3</span></div><div class="lab" data-i18n="ld.st_formats">Формата: ссылки, SMS, QR</div></div>
+      <div class="stat fade-up"><div class="num">24<em>/7</em></div><div class="lab" data-i18n="ld.st_online">Онлайн</div></div>
+    </div>
+    <p class="stats-note" id="statsNote" hidden><span class="dot" aria-hidden="true"></span><span data-i18n="ld.stats_live">Живые данные из базы Qalqan</span></p>
   </div>
 </section>
 
-<section id="transactions" class="page">
-  <h1>Transactions</h1>
-  <p id="txNote" class="muted">Демонстрационные операции. Это не настоящие платежи.</p>
-  <div class="stats">
-    <div class="stat" id="demoBalanceCard">Demo balance<strong class="demoBalance"></strong></div>
-    <div class="stat">Current plan<strong id="planName">Basic</strong></div>
-  </div>
-  <div class="panel">
-    <button id="resetBtn" class="secondary" onclick="resetPaymentDemo()">↺ Reset Demo</button>
-    <button id="refreshBtn" class="secondary" onclick="updatePayment()">Обновить</button>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Date / ID</th><th>Description</th><th>Card</th><th>Amount</th><th>Status</th></tr></thead>
-        <tbody id="txRows"></tbody>
-      </table>
+<section class="sec" id="features">
+  <div class="shell">
+    <span class="sec-label fade-up" data-i18n="ld.nav_features">Возможности</span>
+    <h2 class="sec-title"><span class="line"><span class="line-i" data-i18n="ld.feat_t1">Всё в одной</span></span><span class="line"><span class="line-i" data-i18n="ld.feat_t2">проверке</span></span></h2>
+    <div class="grid-cards">
+      <div class="card fade-up"><span class="idx">01</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></svg></div><h3 data-i18n="ld.f1_t">Онлайн-базы угроз</h3><p data-i18n="ld.f1_d">Google Safe Browsing, VirusTotal, URLhaus, фильтры Cloudflare и Quad9 — в одной проверке.</p></div>
+      <div class="card fade-up"><span class="idx">02</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"/></svg></div><h3 data-i18n="ld.f2_t">SMS целиком</h3><p data-i18n="ld.f2_d">Вставьте сообщение как есть: найдём все ссылки и подсветим фразы мошенников.</p></div>
+      <div class="card fade-up"><span class="idx">03</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M7 17l0 .01"/><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M7 7l0 .01"/><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M17 7l0 .01"/><path d="M14 14l3 0"/><path d="M20 14l0 .01"/><path d="M14 14l0 3"/><path d="M14 20l3 0"/><path d="M17 17l3 0"/><path d="M20 17l0 3"/></svg></div><h3 data-i18n="ld.f3_t">QR-сканер</h3><p data-i18n="ld.f3_d">Камера или фото: покажем, куда на самом деле ведёт QR-код на парковке или листовке.</p></div>
+      <div class="card fade-up"><span class="idx">04</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg></div><h3 data-i18n="ld.f4_t">Короткие ссылки</h3><p data-i18n="ld.f4_d">Раскроем bit.ly и другие сокращатели и проверим конечный сайт, а не обёртку.</p></div>
+      <div class="card fade-up"><span class="idx">05</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l18 0"/><path d="M3 10l18 0"/><path d="M5 6l7 -3l7 3"/><path d="M4 10l0 11"/><path d="M20 10l0 11"/><path d="M8 14l0 3"/><path d="M12 14l0 3"/><path d="M16 14l0 3"/></svg></div><h3 data-i18n="ld.f5_t">Подделки брендов</h3><p data-i18n="ld.f5_d">Kaspi, Halyk, eGov, Kazpost, OLX и ещё 25 брендов: ловим сайты-двойники и опечатки в адресах.</p></div>
+      <div class="card fade-up"><span class="idx">06</span><div class="ic"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"/></svg></div><h3 data-i18n="ld.f6_t">AI-помощник</h3><p data-i18n="ld.f6_d">Объяснит результат простыми словами и подскажет, что делать, если вы уже перешли по ссылке.</p></div>
     </div>
-    <p id="emptyTx" class="muted">No transactions yet.</p>
   </div>
 </section>
 
-<section id="assistant" class="page">
-  <h1>AI Assistant</h1>
-  <div class="premium-tag">⭐ PREMIUM FEATURE</div>
-  <p class="muted">Демо-помощник: отвечает по заранее заданным правилам. Можно писать по-русски или по-английски.</p>
-  <div class="panel">
-    <div id="chatBox" class="chat-box" aria-live="polite"></div>
-    <div class="chips">
-      <button class="secondary" onclick="askAssistant('Что такое фишинг?')">Что такое фишинг?</button>
-      <button class="secondary" onclick="askAssistant('Я ввёл данные карты на подозрительном сайте')">Я ввёл данные карты</button>
-      <button class="secondary" onclick="askAssistant('Как создать надёжный пароль?')">Надёжный пароль</button>
-      <button class="secondary" onclick="askAssistant('Как проверить QR-код?')">Проверка QR</button>
+<section class="sec" id="how">
+  <div class="shell">
+    <span class="sec-label fade-up" data-i18n="ld.nav_how">Как это работает</span>
+    <h2 class="sec-title"><span class="line"><span class="line-i" data-i18n="ld.how_t1">Три простых</span></span><span class="line"><span class="line-i" data-i18n="ld.how_t2">шага</span></span></h2>
+    <div class="steps">
+      <div class="step fade-up"><div class="n">1</div><h3 data-i18n="ld.s1_t">Вставьте</h3><p data-i18n="ld.s1_d">Ссылку, текст SMS или фото QR-кода — прямо в браузере, без установки.</p></div>
+      <div class="step fade-up"><div class="n">2</div><h3 data-i18n="ld.s2_t">Проверяем</h3><p data-i18n="ld.s2_d">Правила распознавания фишинга и 9 онлайн-источников угроз работают одновременно.</p></div>
+      <div class="step fade-up"><div class="n">3</div><h3 data-i18n="ld.s3_t">Решайте</h3><p data-i18n="ld.s3_d">Вердикт «безопасно / подозрительно / опасно», причины и что делать дальше.</p></div>
     </div>
-    <div class="input-row">
-      <input id="chatInput" placeholder="Напишите вопрос или вставьте ссылку..." maxlength="500">
-      <button class="primary" onclick="sendChat()">Send</button>
-    </div>
-    <p class="muted">Не отправляйте пароли, SMS-коды и данные карт.</p>
   </div>
 </section>
 
-<section id="account" class="page">
-  <div class="auth-hero">
-    <h1>🛡 FraudShield</h1>
-    <p>Проверяйте ссылки и QR-коды <span>до того, как открыть</span></p>
-  </div>
-  <div class="auth-card">
-    <div id="authForm" class="signup">
-      <div class="tabs">
-        <button type="button" id="tabUp" class="on">Регистрация</button>
-        <button type="button" id="tabIn">Вход</button>
-      </div>
-      <input class="only-up" id="authName" maxlength="50" autocomplete="name" placeholder="Имя и фамилия" aria-label="Имя и фамилия">
-      <input id="authEmail" type="email" autocomplete="username" placeholder="Электронная почта" aria-label="Электронная почта">
-      <input class="only-up" id="authPhone" type="tel" autocomplete="tel" placeholder="Номер телефона" aria-label="Номер телефона">
-      <div class="pass"><input id="authPass" type="password" placeholder="Пароль (не короче 6 символов)" aria-label="Пароль"><button type="button" data-eye="authPass" aria-label="Показать пароль">👁</button></div>
-      <div class="pass only-up"><input id="authPass2" type="password" placeholder="Повторите пароль" aria-label="Повторите пароль"><button type="button" data-eye="authPass2" aria-label="Показать пароль">👁</button></div>
-      <button type="button" id="submitBtn" class="submit">Создать аккаунт</button>
-      <p class="hint">Не используйте пароль от почты или банка.</p>
+<section class="sec" id="subjects">
+  <div class="shell">
+    <span class="sec-label fade-up" data-i18n="ld.nav_checks">Что проверяем</span>
+    <h2 class="sec-title"><span class="line"><span class="line-i" data-i18n="ld.chk_t1">16 проверок</span></span><span class="line"><span class="line-i" data-i18n="ld.chk_t2">в одной</span></span></h2>
+    <div class="subjects">
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18"/><path d="M12.5 3a17 17 0 0 1 0 18"/></svg><span data-i18n="ld.c1">DNS (Google)</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06"/><path d="M15 19l2 2l4 -4"/></svg><span data-i18n="ld.c2">Фильтр Cloudflare</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11"/></svg><span data-i18n="ld.c3">Фильтр Quad9</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/></svg><span data-i18n="ld.c4">Возраст домена</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z"/><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5"/></svg><span data-i18n="ld.c5">Перенаправления</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></svg><span data-i18n="ld.c6">Google Safe Browsing</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/><path d="M12 7v-4m-1 0h2"/><path d="M12 17v4m-1 0h2"/><path d="M17 12h4m0 -1v2"/><path d="M3 12h4m-4 -1v2"/></svg><span data-i18n="ld.c7">VirusTotal</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></svg><span data-i18n="ld.c8">URLhaus</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M12 21h-5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v4.5"/><path d="M16.5 17.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path d="M18.5 19.5l2.5 2.5"/></svg><span data-i18n="ld.c9">Содержимое страницы</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l18 0"/><path d="M3 10l18 0"/><path d="M5 6l7 -3l7 3"/><path d="M4 10l0 11"/><path d="M20 10l0 11"/><path d="M8 14l0 3"/><path d="M12 14l0 3"/><path d="M16 14l0 3"/></svg><span data-i18n="ld.c10">Подделка бренда</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><span data-i18n="ld.c11">Сайты-двойники</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z"/><path d="M5 21v-7"/></svg><span data-i18n="ld.c12">Опасные доменные зоны</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7"/><path d="M9 3v2c0 4.418 -2.239 8 -5 8"/><path d="M5 9c0 2.144 2.952 3.908 6.7 4"/><path d="M12 20l4 -9l4 9"/><path d="M19.1 18h-6.2"/></svg><span data-i18n="ld.c13">Подмена букв (Punycode)</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z"/><path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z"/><path d="M7 8l0 .01"/><path d="M7 16l0 .01"/></svg><span data-i18n="ld.c14">IP вместо домена</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg><span data-i18n="ld.c15">Короткие ссылки</span></div>
+      <div class="subj fade-up"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"/></svg><span data-i18n="ld.c16">Фразы мошенников</span></div>
     </div>
-    <div id="userBox" hidden>
-      <p><b>Имя:</b> <span id="userName"></span></p>
-      <p><b>Почта:</b> <span id="userEmail"></span></p>
-      <p><b>Телефон:</b> <span id="userPhone"></span></p>
-      <p><b>Тариф:</b> <span id="userPlan"></span></p>
-      <button id="signOutBtn" class="submit">Выйти</button>
-    </div>
-    <div id="authResult" class="result" role="status"></div>
   </div>
 </section>
 
-<section id="about" class="page">
-  <h1>About FraudShield</h1>
-  <div class="panel">
-    <h2>What is FraudShield?</h2>
-    <p>FraudShield is a prototype designed to help users identify suspicious links and avoid online scams.</p>
-    <h2>How does it work?</h2>
-    <p>The prototype analyzes the URL and checks for warning signs, such as:</p>
-    <ul>
-      <li>Websites without HTTPS encryption.</li>
-      <li>Suspicious words in the URL.</li>
-      <li>Unusual domain names.</li>
-      <li>IP addresses used instead of domain names.</li>
-      <li>Known URL shortener services.</li>
-    </ul>
-    <h2>Premium QR Scanner</h2>
-    <p>Premium users can scan QR codes with their camera or upload a selected QR image. The prototype decodes the QR content and applies the same basic URL warning rules when the QR contains a web link.</p>
-    <p><b>Important:</b> This is a demonstration using simple URL rules. It does not connect to a real malware or phishing database and cannot guarantee that a website is safe. QR destinations are not opened automatically, and linked files are not downloaded or inspected.</p>
-    <h2>Privacy</h2>
-    <p id="privacyText">Link check statistics and demo transactions are stored locally in your browser. They are not uploaded to a server. Chat messages are not saved.</p>
-    <p id="premiumNote">QR Scanner and AI Assistant are Premium features. Payments are simulated. The AI Assistant is a rule-based demo and is not connected to an AI model.</p>
+<section class="sec pt0">
+  <div class="shell">
+    <div class="cta">
+      <h2 class="fade-up" data-i18n="ld.cta_t">Начните сегодня</h2>
+      <p class="fade-up" data-i18n="ld.cta_d">С Qalqan проверка ссылки занимает секунды. Бесплатно и без регистрации.</p>
+      <a href="app.html#home" class="btn btn-primary btn-lg magnetic fade-up"><span data-i18n="ld.cta_check">Проверить ссылку</span> <span class="arr">→</span></a>
+    </div>
   </div>
 </section>
 
-</main>
+  </main>
 
-<footer>© 2026 FraudShield | Your safety matters.</footer>
+  <footer>
+    <div class="shell">
+      <a href="#top" class="brand" aria-label="Qalqan">
+        <span class="mark"><img src="mark-white.svg" alt="" width="22" height="22"/></span>
+        <span>Qal<b>qan</b></span>
+      </a>
+      <nav class="fnav" aria-label="Qalqan">
+        <a href="#features" data-i18n="ld.nav_features">Возможности</a>
+        <a href="#how" data-i18n="ld.nav_how">Как это работает</a>
+        <a href="#subjects" data-i18n="ld.nav_checks">Что проверяем</a>
+        <a href="app.html#pricing" data-i18n="ld.nav_pricing">Тарифы</a>
+        <a href="login.html" data-i18n="ld.login">Войти</a>
+      </nav>
+      <div class="copy" data-i18n="ld.copy">© 2026 Qalqan. Все права защищены.</div>
+    </div>
+  </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script>
-let cameraStream = null;
-let cameraFrame = null;
-
-function loadData(key,fallback){
-  try{ return JSON.parse(localStorage.getItem(key)) || fallback; }
-  catch(e){ return fallback; }
-}
-function saveData(key,value){
-  try{ localStorage.setItem(key,JSON.stringify(value)); }catch(e){}
-}
-
-let historyData = loadData("fraudshield_history",[]);
-
-const PREMIUM_PAGES=["qr","assistant"];
-function showPage(id){
-  if(PREMIUM_PAGES.includes(id) && !isPremium()){
-    openCheckout();
-    showPayMessage("warning","🔒 QR Scanner и AI Assistant доступны только в Premium. Оплатите демо-подписку.");
-    return;
-  }
-  if(id!=="qr") stopCamera();
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  updateDashboard();
-  updatePayment();
-}
-function requirePremium(){
-  if(isPremium()) return true;
-  stopCamera();
-  showPage("qr");
-  return false;
-}
-
-function analyzeURL(raw){
-  let reasons=[];
-  let url;
-  try{
-    url=new URL(raw);
-    if(!["http:","https:"].includes(url.protocol)) reasons.push("Unusual URL protocol");
-  }catch(e){
-    return {domain:"Invalid URL",score:100,reasons:["Invalid URL format"],status:"High Risk"};
-  }
-
-  const host=url.hostname.toLowerCase();
-  if(url.protocol!=="https:") reasons.push("Website does not use HTTPS");
-  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) reasons.push("Uses an IP address instead of a domain");
-  if(host.includes("xn--")) reasons.push("Domain contains encoded international characters");
-  if(host.split(".").length>4) reasons.push("Unusually many subdomains");
-  if(/login|verify|secure|account|password|payment|free|prize|wallet/i.test(url.href))
-    reasons.push("Contains words often used in phishing links");
-  if(/(^|\.)(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd)$/.test(host))
-    reasons.push("Uses a URL shortening service");
-  if(/\.(zip|mov|click|top|xyz)$/i.test(host))
-    reasons.push("Uses a domain extension that may require extra caution");
-  if(url.username || url.password) reasons.push("Contains embedded login credentials");
-
-  let score=Math.min(100,reasons.length*25);
-  let status=score>=50?"High Risk":score>=25?"Suspicious":"No obvious warning signs";
-  return {domain:host,score,reasons,status};
-}
-
-function checkURL(){
-  let raw=document.getElementById("urlInput").value.trim();
-  let box=document.getElementById("result");
-  if(!raw){
-    box.style.display="block";
-    box.className="result warning";
-    box.innerHTML="Please enter a URL first.";
-    return;
-  }
-  if(!/^https?:\/\//i.test(raw)) raw="https://"+raw;
-
-  let result=analyzeURL(raw);
-  let item={
-    date:new Date().toLocaleString(),
-    url:raw,
-    domain:result.domain,
-    score:result.score,
-    status:result.status,
-    reasons:result.reasons
-  };
-  historyData.unshift(item);
-  saveData("fraudshield_history",historyData);
-
-  box.style.display="block";
-  box.className="result "+(result.score>=50?"danger":result.score>=25?"warning":"safe");
-  box.innerHTML=`
-    <h3>${result.score>=50?"⚠️":result.score>=25?"🟠":"✅"} ${result.status}</h3>
-    <p><b>Destination domain:</b> ${escapeHTML(result.domain)}</p>
-    <p><b>Risk score:</b> ${result.score}/100</p>
-    <p><b>Warning signs:</b></p>
-    ${result.reasons.length?'<ul>'+result.reasons.map(x=>'<li>'+escapeHTML(x)+'</li>').join('')+'</ul>':'No obvious warning signs were detected by the basic rules.'}
-    <p class="muted">This is an approximate rule-based result, not a verified security scan.</p>
-  `;
-  document.getElementById("urlInput").value="";
-  updateDashboard();
-}
-
-function escapeHTML(s){
-  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function updateDashboard(){
-  let total=historyData.length;
-  let safe=historyData.filter(x=>x.score<25).length;
-  let risk=total-safe;
-  ["homeCount","dashCount"].forEach(id=>document.getElementById(id).textContent=total);
-  ["homeSafe","dashSafe"].forEach(id=>document.getElementById(id).textContent=safe);
-  ["homeRisk","dashRisk"].forEach(id=>document.getElementById(id).textContent=risk);
-
-  document.getElementById("recent").innerHTML=historyData.length?
-    historyData.slice(0,5).map(x=>`<p><b>${escapeHTML(x.domain)}</b> — ${escapeHTML(x.status)}</p>`).join(""):
-    "No checks yet.";
-
-}
-
-function showQRMessage(message, type="warning"){
-  const box=document.getElementById("qrResult");
-  box.style.display="block";
-  box.className="result qr-result "+type;
-  box.textContent=message;
-}
-
-function handleQRText(decodedText){
-  stopCamera();
-  if(!requirePremium()) return;
-  const text=String(decodedText || "").trim();
-  if(!text){
-    showQRMessage("No readable information was found in this QR code.","warning");
-    return;
-  }
-
-  let candidate=text;
-  const looksLikeURL=/^(https?:\/\/|www\.)/i.test(candidate) || /^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(candidate);
-  if(looksLikeURL){
-    if(!/^https?:\/\//i.test(candidate)) candidate="https://"+candidate;
-    const result=analyzeURL(candidate);
-    const item={
-      date:new Date().toLocaleString(),
-      url:candidate,
-      domain:result.domain,
-      score:result.score,
-      status:result.status,
-      reasons:result.reasons
-    };
-    historyData.unshift(item);
-    saveData("fraudshield_history",historyData);
-    updateDashboard();
-
-    const box=document.getElementById("qrResult");
-    box.style.display="block";
-    box.className="result qr-result "+(result.score>=50?"danger":result.score>=25?"warning":"safe");
-    box.innerHTML=`
-      <h3>${result.score>=50?"⚠️":result.score>=25?"🟠":"✅"} ${escapeHTML(result.status)}</h3>
-      <p><b>QR destination:</b> ${escapeHTML(result.domain)}</p>
-      <p><b>Risk score:</b> ${result.score}/100</p>
-      <p><b>Decoded link:</b> ${escapeHTML(candidate)}</p>
-      <p><b>Warning signs:</b></p>
-      ${result.reasons.length?'<ul>'+result.reasons.map(x=>'<li>'+escapeHTML(x)+'</li>').join('')+'</ul>':'No obvious warning signs were detected by the basic rules.'}
-      <p class="muted">This is an approximate rule-based result, not a verified security scan. The link was not opened.</p>
-    `;
-  }else{
-    showQRMessage("QR code decoded. Content: "+text+" — This QR does not appear to contain a website link. Review the content before using it.","safe");
-  }
-}
-
-function decodeQRFromImage(image){
-  if(typeof jsQR!=="function"){
-    showQRMessage("QR decoder could not be loaded. Check your internet connection and reload the page.","warning");
-    return;
-  }
-  const canvas=document.getElementById("qrCanvas");
-  const context=canvas.getContext("2d");
-  const maxSide=1400;
-  const scale=Math.min(1,maxSide/Math.max(image.naturalWidth||image.width,image.naturalHeight||image.height));
-  canvas.width=Math.max(1,Math.round((image.naturalWidth||image.width)*scale));
-  canvas.height=Math.max(1,Math.round((image.naturalHeight||image.height)*scale));
-  context.drawImage(image,0,0,canvas.width,canvas.height);
-  const pixels=context.getImageData(0,0,canvas.width,canvas.height);
-  const code=jsQR(pixels.data,pixels.width,pixels.height);
-  if(code) handleQRText(code.data);
-  else showQRMessage("QR code was not found. Try a clearer, well-lit image with the full QR code visible.","warning");
-}
-
-function scanQRFile(event){
-  if(!requirePremium()) return;
-  stopCamera();
-  const file=event.target.files && event.target.files[0];
-  if(!file) return;
-  if(!file.type.startsWith("image/")){
-    showQRMessage("Please select an image file.","warning");
-    return;
-  }
-  const reader=new FileReader();
-  reader.onload=function(){
-    const image=new Image();
-    image.onload=function(){decodeQRFromImage(image);};
-    image.onerror=function(){showQRMessage("The selected image could not be opened.","warning");};
-    image.src=reader.result;
-  };
-  reader.onerror=function(){showQRMessage("Could not read the selected image.","warning");};
-  reader.readAsDataURL(file);
-  event.target.value="";
-}
-
-async function startCamera(){
-  if(!requirePremium()) return;
-  const video=document.getElementById("qrVideo");
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    showQRMessage("Camera access is unavailable. Open this page using HTTPS or localhost, or upload a QR image instead.","warning");
-    return;
-  }
-  if(typeof jsQR!=="function"){
-    showQRMessage("QR decoder could not be loaded. Check your internet connection and reload the page.","warning");
-    return;
-  }
-  try{
-    stopCamera();
-    cameraStream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:"environment"}},
-      audio:false
-    });
-    if(!document.getElementById("qr").classList.contains("active")){ stopCamera(); return; }
-    video.srcObject=cameraStream;
-    video.style.display="block";
-    await video.play();
-    showQRMessage("Camera is on. Hold the QR code in front of the camera.","warning");
-    scanCameraFrame();
-  }catch(error){
-    showQRMessage("Camera permission was not granted or the camera is unavailable. You can upload a QR image instead.","warning");
-  }
-}
-
-function scanCameraFrame(){
-  const video=document.getElementById("qrVideo");
-  const canvas=document.getElementById("qrCanvas");
-  if(!cameraStream || video.readyState!==video.HAVE_ENOUGH_DATA) {
-    if(cameraStream) cameraFrame=requestAnimationFrame(scanCameraFrame);
-    return;
-  }
-  canvas.width=video.videoWidth;
-  canvas.height=video.videoHeight;
-  const context=canvas.getContext("2d");
-  context.drawImage(video,0,0,canvas.width,canvas.height);
-  const pixels=context.getImageData(0,0,canvas.width,canvas.height);
-  const code=jsQR(pixels.data,pixels.width,pixels.height);
-  if(code){
-    handleQRText(code.data);
-    return;
-  }
-  cameraFrame=requestAnimationFrame(scanCameraFrame);
-}
-
-function stopCamera(){
-  if(cameraFrame) cancelAnimationFrame(cameraFrame);
-  cameraFrame=null;
-  if(cameraStream){
-    cameraStream.getTracks().forEach(track=>track.stop());
-    cameraStream=null;
-  }
-  const video=document.getElementById("qrVideo");
-  if(video){
-    video.pause();
-    video.srcObject=null;
-    video.style.display="none";
-  }
-}
-
-/* ===== DEMO PAYMENT ===== */
-const PLANS={m1:{price:1990,days:30,name:"1 month"},m3:{price:4990,days:90,name:"3 months"}};
-let plan="m1";
-function selectPlan(id){
-  plan=PLANS[id]?id:"m1";
-  document.getElementById("planSelect").value=plan;
-  document.getElementById("payBtn").textContent="Pay "+money(PLANS[plan].price)+" (Demo)";
-}
-const START_BALANCE=10000;
-const TEST_CARDS={"0000000000000001":"success","0000000000000002":"declined"};
-
-function newPaymentState(){
-  return {balance:START_BALANCE,premiumUntil:0,transactions:[]};
-}
-let payment=loadData("fraudshield_payment",newPaymentState());
-let paying=false;
-let payTimer=null;
-
-function money(n){ return "₸"+n.toLocaleString("en-US"); }
-function isPremium(){ return payment.premiumUntil>Date.now(); }
-
-function basicInfo(){
-  alert(isPremium()?"Premium (demo) is active now.":"You are using the Basic plan!");
-}
-
-function openCheckout(id){
-  if(id) selectPlan(id);
-  document.getElementById("payResult").style.display="none";
-  document.getElementById("cardInput").value="";
-  showPage("checkout");
-}
-
-function formatCard(input){
-  input.value=input.value.replace(/\D/g,"").slice(0,16).replace(/(.{4})(?=.)/g,"$1 ");
-}
-
-function useTestCard(){
-  document.getElementById("cardInput").value="0000 0000 0000 0001";
-}
-
-function showPayMessage(type,text){
-  let box=document.getElementById("payResult");
-  box.style.display="block";
-  box.className="result "+type;
-  box.textContent=text;
-}
-
-function payPremium(){
-  if(paying) return;
-  if(isPremium()){ showPayMessage("warning","Premium уже активен."); return; }
-
-  let input=document.getElementById("cardInput");
-  let card=input.value.replace(/\s/g,"");
-  // Принимаются только вымышленные карты из списка; другие номера не сохраняются
-  if(!Object.prototype.hasOwnProperty.call(TEST_CARDS,card)){
-    input.value="";
-    showPayMessage("danger","Это демо: принимаются только тестовые карты, указанные выше. Не вводите настоящую карту.");
-    return;
-  }
-  const chosen=PLANS[plan];
-  if(payment.balance<chosen.price){ showPayMessage("danger","Недостаточно средств на демо-балансе."); return; }
-
-  paying=true;
-  updatePayment();
-  showPayMessage("warning","⏳ Обработка демо-платежа...");
-
-  payTimer=setTimeout(()=>{
-    let success=TEST_CARDS[card]==="success";
-    if(success){
-      payment.balance-=chosen.price;
-      payment.premiumUntil=Date.now()+chosen.days*24*60*60*1000;
-    }
-    payment.transactions.unshift({
-      id:"DEMO-"+Date.now().toString(36).toUpperCase(),
-      date:new Date().toLocaleString(),
-      description:"FraudShield Premium ("+chosen.name+")",
-      card:"•••• "+card.slice(-4),
-      amount:chosen.price,
-      success:success
-    });
-    saveData("fraudshield_payment",payment);
-    paying=false;
-    input.value="";
-    updatePayment();
-
-    if(success){
-      showPayMessage("safe","✅ Оплата прошла (демо). С демо-баланса списано "+money(chosen.price)+". Premium активен на "+chosen.days+" дней: QR Scanner и AI Assistant открыты. Операция есть в разделе Transactions.");
-    }else{
-      showPayMessage("danger","❌ Банк отклонил операцию (симуляция). Деньги не списаны.");
-    }
-  },1200);
-}
-
-function updatePayment(){
-  document.querySelectorAll(".demoBalance").forEach(el=>el.textContent=money(payment.balance));
-  let premium=isPremium();
-  document.getElementById("planName").textContent=premium?"Premium ⭐":"Basic";
-
-  let premiumBtn=document.getElementById("premiumBtn");
-  premiumBtn.textContent=premium?
-    "Active until "+new Date(payment.premiumUntil).toLocaleDateString():"1 месяц";
-  document.getElementById("premium3Btn").disabled=premium;
-  premiumBtn.disabled=premium;
-  document.getElementById("basicBtn").textContent=premium?"Basic":"Current Plan";
-  document.getElementById("payBtn").disabled=paying||premium;
-
-  document.getElementById("navQr").textContent=premium?"QR Scanner":"QR Scanner 🔒";
-  document.getElementById("navAssistant").textContent=premium?"AI Assistant":"AI Assistant 🔒";
-
-  document.getElementById("txRows").innerHTML=payment.transactions.map(t=>`
-    <tr>
-      <td>${escapeHTML(t.date)}<br><span class="muted">${escapeHTML(t.id)}</span></td>
-      <td>${escapeHTML(t.description)}</td>
-      <td>${escapeHTML(t.card)}</td>
-      <td>${t.success?"−":""}${money(Number(t.amount))}</td>
-      <td class="${t.success?"ok-text":"bad-text"}">${t.success?"Paid (demo)":"Declined"}</td>
-    </tr>`).join("");
-  document.getElementById("emptyTx").style.display=payment.transactions.length?"none":"block";
-}
-
-function resetPaymentDemo(){
-  if(confirm("Reset demo balance, Premium and transactions?")){
-    clearTimeout(payTimer);
-    paying=false;
-    payment=newPaymentState();
-    stopCamera();
-    document.getElementById("qrResult").style.display="none";
-    document.getElementById("chatBox").innerHTML="";
-    greet();
-    saveData("fraudshield_payment",payment);
-    document.getElementById("payResult").style.display="none";
-    updatePayment();
-  }
-}
-
-/* ===== AI ASSISTANT (rule-based demo) ===== */
-const ANSWERS=[
-  {keys:/ввел|ввёл|ввела|украл|украли|списали|взломал|взломали|перешел|перешёл|перешла|отправил|сообщил|stolen|hacked|i entered|i clicked|lost money/i,
-   ru:"Действуйте спокойно, но быстро:\n1. Если вводили данные карты или называли код — сразу заблокируйте карту через приложение банка или по номеру на карте.\n2. Если вводили пароль — смените его на настоящем сайте, и везде, где он повторяется.\n3. Включите двухфакторную защиту.\n4. Если скачали файл, не открывайте его и проверьте устройство антивирусом.\n5. Если пропали деньги — сообщите в банк и полицию (в Казахстане — 102). Сохраните скриншоты.\nЕсли вы только открыли ссылку и ничего не вводили, закройте страницу и ничего не скачивайте.",
-   en:"Act quickly:\n1. If you shared card data or a code, block the card through your bank.\n2. Change any password you entered, everywhere you reuse it.\n3. Turn on two-factor authentication.\n4. Do not open downloaded files; scan your device.\n5. If money is missing, contact your bank and the police. Keep screenshots."},
-  {keys:/sms|смс|код из|одноразов|otp|cvv|code/i,
-   ru:"Никому не сообщайте SMS-коды, CVV и PIN — даже тем, кто представляется сотрудником банка или полиции. Положите трубку и сами позвоните в банк по официальному номеру.",
-   en:"Never share SMS codes, CVV or PIN, even with someone claiming to be your bank. Hang up and call the official number."},
-  {keys:/парол|password/i,
-   ru:"Надёжный пароль:\n• не короче 12–16 символов, можно фразу из нескольких случайных слов;\n• свой для каждого сайта;\n• без имени и даты рождения.\nИспользуйте менеджер паролей и двухфакторную защиту.",
-   en:"Use a long, unique password for every site (12–16+ characters). A password manager and two-factor authentication help a lot."},
-  {keys:/qr|кюар/i,
-   ru:"Откройте вкладку QR Scanner: включите камеру или загрузите картинку с QR-кодом. Сканер покажет содержимое и признаки риска, ссылка не откроется автоматически.",
-   en:"Open the QR Scanner tab, use the camera or upload a QR image. The link is shown and checked but not opened."},
-  {keys:/фишинг|phishing|мошенн|обман|scam|fraud/i,
-   ru:"Фишинг — это обман, при котором мошенники выдают себя за банк, магазин или знакомого, чтобы получить пароли, данные карты или деньги.\nПризнаки: спешка и угрозы, неожиданный выигрыш, странный адрес сайта, просьба назвать код.",
-   en:"Phishing is when scammers pretend to be a trusted company or person to get passwords, card data or money. Warning signs: urgency, surprise prizes, odd web addresses, requests for codes."},
-  {keys:/премиум|premium|оплат|купить|подписк|тариф|pay|price|buy/i,
-   ru:"Premium: ₸1,990 за 1 месяц или ₸4,990 за 3 месяца. Откройте Pricing, выберите срок и используйте тестовую карту 0000 0000 0000 0001. Это демо: настоящие деньги не списываются. Операция появится в Transactions.",
-   en:"Premium is ₸1,990 for 1 month or ₸4,990 for 3 months. Open Pricing, choose a period and use test card 0000 0000 0000 0001. This is a demo: no real money is charged."},
-  {keys:/ссылк|сайт|link|website|url/i,
-   ru:"Вставьте ссылку прямо в этот чат, и я проверю её по простым правилам. Не открывайте подозрительную ссылку.",
-   en:"Paste the link here and I will check it with basic rules. Do not open a suspicious link."},
-  {keys:/привет|здравствуй|салем|сәлем|hello|^hi\b|hey/i,
-   ru:"Здравствуйте! Спросите про фишинг, пароли, SMS-коды или пришлите ссылку для проверки.",
-   en:"Hello! Ask me about phishing, passwords or SMS codes, or send a link to check."}
-];
-
-const REASONS_RU={
-  "Invalid URL format":"неверный формат ссылки",
-  "Unusual URL protocol":"необычный протокол",
-  "Website does not use HTTPS":"нет HTTPS",
-  "Uses an IP address instead of a domain":"IP-адрес вместо домена",
-  "Domain contains encoded international characters":"закодированные символы в домене",
-  "Unusually many subdomains":"слишком много поддоменов",
-  "Contains words often used in phishing links":"слова, частые в фишинговых ссылках",
-  "Uses a URL shortening service":"сервис сокращения ссылок",
-  "Uses a domain extension that may require extra caution":"доменная зона, требующая осторожности",
-  "Contains embedded login credentials":"логин или пароль внутри ссылки"
-};
-
-function getReply(text){
-  const ru=/[а-яё]/i.test(text);
-  const link=text.match(/https?:\/\/\S+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?|\b\d{1,3}(?:\.\d{1,3}){3}(?:\/\S*)?/i);
-  const incident=ANSWERS[0];
-  const words=link?text.replace(link[0],""):text;
-
-  let linkReply="";
-  if(link){
-    let raw=link[0].replace(/[.,!?)]+$/,"");
-    if(!/^https?:\/\//i.test(raw)) raw="https://"+raw;
-    const r=analyzeURL(raw);
-    const list=r.reasons.map(x=>"• "+(ru?(REASONS_RU[x]||x):x)).join("\n");
-    const statusRu={"High Risk":"высокий риск","Suspicious":"подозрительно","No obvious warning signs":"явных признаков не найдено"};
-    linkReply=(ru?"Проверка: ":"Check: ")+r.domain+"\n"+(ru?statusRu[r.status]:r.status)+" ("+r.score+"/100)"+
-      (list?"\n"+list:"")+"\n"+
-      (ru?"Это простая проверка по правилам, она не гарантирует безопасность.":"This is a basic rule check and does not guarantee safety.");
-  }
-
-  // Если человек уже пострадал, сначала даём срочные советы
-  if(incident.keys.test(words)){
-    return (ru?incident.ru:incident.en)+(linkReply?"\n\n"+linkReply:"");
-  }
-  if(linkReply) return linkReply;
-
-  const found=ANSWERS.find(a=>a.keys.test(text));
-  if(found) return ru?found.ru:found.en;
-  return ru?
-    "Я демо-помощник и пока не знаю ответа. Спросите про фишинг, пароли, SMS-коды, Premium или пришлите ссылку.":
-    "I am a demo assistant and do not know that yet. Ask about phishing, passwords, SMS codes, Premium, or send a link.";
-}
-
-function addMessage(who,text){
-  const box=document.getElementById("chatBox");
-  const el=document.createElement("div");
-  el.className="msg "+who;
-  el.textContent=text;
-  box.appendChild(el);
-  box.scrollTop=box.scrollHeight;
-}
-
-function askAssistant(text){
-  if(!isPremium()){ showPage("assistant"); return; }
-  // Скрываем длинные наборы цифр, похожие на номер карты
-  const safeText=text.replace(/\d(?:[ -]?\d){12,18}/g,"[номер скрыт]");
-  addMessage("user",safeText);
-  addMessage("bot",getReply(safeText));
-}
-
-function sendChat(){
-  const input=document.getElementById("chatInput");
-  const text=input.value.trim();
-  if(!text) return;
-  input.value="";
-  askAssistant(text);
-}
-
-function greet(){
-  addMessage("bot","Здравствуйте! Я помощник FraudShield (демо). Спросите о мошенничестве или вставьте ссылку.");
-}
-
-[["urlInput",checkURL],["chatInput",sendChat],["cardInput",payPremium]].forEach(([id,action])=>{
-  document.getElementById(id).addEventListener("keydown",e=>{ if(e.key==="Enter") action(); });
-});
-
-greet();
-updateDashboard();
-updatePayment();
-
-if("serviceWorker" in navigator && location.protocol!=="file:"){
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
-}
-</script>
-<script src="config.js"></script>
-<script src="account.js"></script>
 </body>
 </html>

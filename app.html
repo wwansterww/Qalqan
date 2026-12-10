@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Политика безопасности: скрипты только с нашего сайта и два конкретных файла с CDN (с проверкой SRI),
+     никаких встроенных скриптов и стилей — это защищает от XSS. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Qalqan — проверка ссылок, SMS и QR-кодов</title>
+<meta name="description" content="Проверьте ссылку, SMS или QR-код на мошенничество: правила распознавания фишинга и онлайн-базы угроз.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e2c23">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="config.js" defer></script>
+<script src="js/analyzer.js" defer></script>
+<script src="js/i18n.js" defer></script>
+<script src="js/backend.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/qr.js" defer></script>
+<script src="js/assistant.js" defer></script>
+<script src="js/admin.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Перейти к содержимому</a>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <a class="logo" href="#home"><img src="icon.svg" alt="" width="28" height="28"><span>Qalqan</span></a>
+    <span id="proBadge" class="pro-badge" hidden>PRO</span>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language / Язык">
+        <button type="button" data-lang="ru">RU</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <a id="accountBtn" class="account-btn" href="#account">Войти</a>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Qalqan">
+    <a href="#home" data-i18n="nav.home">Проверка</a>
+    <a href="#qr"><span data-i18n="nav.qr">QR-сканер</span><span class="star" aria-hidden="true">★</span></a>
+    <a href="#history" data-i18n="nav.history">История</a>
+    <a href="#assistant"><span data-i18n="nav.assistant">AI-помощник</span><span class="star" aria-hidden="true">★</span></a>
+    <a href="#pricing" data-i18n="nav.pricing">Тарифы</a>
+    <a href="#account" data-i18n="nav.account">Аккаунт</a>
+    <a href="#admin" id="navAdmin" data-i18n="nav.admin" hidden>Админ</a>
+    <a href="#about" data-i18n="nav.about">О проекте</a>
+  </nav>
+</header>
+<div id="banner" class="banner" role="status" hidden></div>
+
+<main id="main" tabindex="-1">
+
+<!-- ================= Проверка ================= -->
+<section id="home" class="page active">
+  <div class="hero">
+    <h1 tabindex="-1" data-i18n="home.title">Проверьте ссылку или SMS до того, как нажать</h1>
+    <p data-i18n="home.lead"></p>
+  </div>
+  <div class="card checker">
+    <label for="checkInput" class="sr-only" data-i18n="check.label">Ссылка или текст сообщения</label>
+    <textarea id="checkInput" rows="3" maxlength="6000" spellcheck="false" autocomplete="off" autocapitalize="off" data-i18n-ph="check.placeholder"></textarea>
+    <div class="row">
+      <button class="btn btn-primary" type="button" data-action="check">🔍 <span data-i18n="check.btn">Проверить</span></button>
+      <button class="btn btn-secondary" type="button" data-action="paste">📋 <span data-i18n="check.paste">Вставить</span></button>
+      <button class="btn btn-ghost" type="button" data-action="clear" data-i18n="check.clear">Очистить</button>
+    </div>
+    <div class="chips">
+      <span class="muted small" data-i18n="check.examples">Примеры:</span>
+      <button type="button" class="chip" data-action="example" data-arg="sms" data-i18n="ex.sms"></button>
+      <button type="button" class="chip" data-action="example" data-arg="phish" data-i18n="ex.phish"></button>
+      <button type="button" class="chip" data-action="example" data-arg="test" data-i18n="ex.test"></button>
+      <button type="button" class="chip" data-action="example" data-arg="safe" data-i18n="ex.safe"></button>
+    </div>
+    <p id="quotaLine" class="muted small"></p>
+    <div id="result" class="result-area" data-result aria-live="polite"></div>
+  </div>
+  <p id="globalLine" class="global" hidden></p>
+  <div class="grid-3">
+    <div class="card feature"><h3 data-i18n="feat.link.t"></h3><p class="muted" data-i18n="feat.link.d"></p></div>
+    <div class="card feature"><h3 data-i18n="feat.sms.t"></h3><p class="muted" data-i18n="feat.sms.d"></p></div>
+    <div class="card feature"><h3 data-i18n="feat.qr.t"></h3><p class="muted" data-i18n="feat.qr.d"></p></div>
+  </div>
+  <div id="premiumPromo" class="card promo" hidden>
+    <div>
+      <h3 data-i18n="promo.title"></h3>
+      <p id="promoText"></p>
+    </div>
+    <div class="row">
+      <button class="btn btn-gold" type="button" data-action="trial" data-i18n="btn.trial"></button>
+      <a class="btn btn-secondary" href="#pricing" data-i18n="lock.plans"></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QR-сканер (Premium) ================= -->
+<section id="qr" class="page">
+  <h1 tabindex="-1" data-i18n="qr.title">QR-сканер</h1>
+  <p class="muted" data-i18n="qr.lead"></p>
+  <div class="card premium-wrap" id="qrCard">
+    <div id="qrInner">
+      <span class="badge-premium">⭐ Premium</span>
+      <div class="row">
+        <button class="btn btn-primary" type="button" data-action="qr-camera" data-i18n="qr.camera"></button>
+        <button class="btn btn-ghost" type="button" id="qrStop" data-action="qr-stop" data-i18n="qr.stop" hidden></button>
+        <label class="btn btn-secondary file-btn"><span data-i18n="qr.file"></span><input id="qrFile" type="file" accept="image/*" class="sr-only"></label>
+      </div>
+      <video id="qrVideo" class="qr-video" playsinline muted hidden></video>
+      <canvas id="qrCanvas" hidden></canvas>
+      <p id="qrStatus" class="muted small" aria-live="polite"></p>
+      <div id="qrContent"></div>
+      <div id="qrResult" class="result-area" data-result aria-live="polite"></div>
+    </div>
+    <div id="qrLock" class="lock" hidden></div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="qr.how"></h3>
+    <ul>
+      <li data-i18n="qr.how1"></li>
+      <li data-i18n="qr.how2"></li>
+      <li data-i18n="qr.how3"></li>
+      <li data-i18n="qr.how4"></li>
+    </ul>
+    <p class="muted small" data-i18n="qr.privacy"></p>
+  </div>
+</section>
+
+<!-- ================= История ================= -->
+<section id="history" class="page">
+  <h1 tabindex="-1" data-i18n="hist.title">История и статистика</h1>
+  <p class="muted" data-i18n="hist.lead"></p>
+  <div id="historyBody"></div>
+</section>
+
+<!-- ================= Тарифы ================= -->
+<section id="pricing" class="page">
+  <h1 tabindex="-1" data-i18n="pricing.title">Тарифы</h1>
+  <p class="muted" data-i18n="pricing.lead"></p>
+  <div id="pricingBody"></div>
+</section>
+
+<!-- ================= Оплата ================= -->
+<section id="checkout" class="page">
+  <h1 tabindex="-1" data-i18n="co.title">Оплата Premium</h1>
+  <div id="checkoutBody"></div>
+</section>
+
+<!-- ================= Помощник ================= -->
+<section id="assistant" class="page">
+  <h1 tabindex="-1" data-i18n="as.title">AI-помощник</h1>
+  <p class="muted" data-i18n="as.lead"></p>
+  <div class="card">
+    <div id="chatNote" class="notice"></div>
+    <div id="chatBox" class="chat" role="log" aria-live="polite"></div>
+    <div class="chips">
+      <button type="button" class="chip" data-action="ask" data-arg="as.q1" data-i18n="as.q1"></button>
+      <button type="button" class="chip" data-action="ask" data-arg="as.q2" data-i18n="as.q2"></button>
+      <button type="button" class="chip" data-action="ask" data-arg="as.q3" data-i18n="as.q3"></button>
+      <button type="button" class="chip" data-action="ask" data-arg="as.q4" data-i18n="as.q4"></button>
+      <button type="button" class="link-btn" data-action="chat-clear" data-i18n="as.clear"></button>
+    </div>
+    <form class="chat-input" data-form="chat" autocomplete="off">
+      <label for="chatInput" class="sr-only" data-i18n="as.label"></label>
+      <input id="chatInput" maxlength="1500" autocomplete="off" data-i18n-ph="as.ph">
+      <button id="chatSend" class="btn btn-primary" type="submit" data-i18n="as.send">Отправить</button>
+    </form>
+    <p class="muted small" data-i18n="as.disclaimer"></p>
+  </div>
+</section>
+
+<!-- ================= Аккаунт ================= -->
+<section id="account" class="page">
+  <div id="authBox">
+    <div class="auth-hero">
+      <h1 tabindex="-1"><img class="auth-logo" src="logo-white.svg" alt="Qalqan" width="420" height="100"></h1>
+      <p data-i18n-html="acc.hero"></p>
+    </div>
+    <div class="auth-card">
+      <form id="authForm" class="signup" data-form="auth" novalidate>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-action="auth-tab" data-arg="up" data-i18n="tab.up">Регистрация</button>
+          <button type="button" role="tab" data-action="auth-tab" data-arg="in" data-i18n="tab.in">Вход</button>
+        </div>
+        <input id="authName" class="only-up" maxlength="60" autocomplete="name" data-i18n-ph="ph.name" data-i18n-aria="ph.name">
+        <input id="authEmail" type="email" maxlength="254" autocomplete="email" inputmode="email" data-i18n-ph="ph.email" data-i18n-aria="ph.email">
+        <input id="authPhone" class="only-up" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" data-i18n-ph="ph.phone" data-i18n-aria="ph.phone">
+        <div class="pass">
+          <input id="authPass" type="password" maxlength="72" autocomplete="new-password" data-i18n-ph="ph.pass" data-i18n-aria="ph.pass">
+          <button type="button" data-action="eye" data-arg="authPass" data-i18n-aria="btn.show_pass">👁</button>
+        </div>
+        <div class="pass-meter only-up" role="img"><i id="passMeter"></i></div>
+        <div class="pass only-up">
+          <input id="authPass2" type="password" maxlength="72" autocomplete="new-password" data-i18n-ph="ph.pass2" data-i18n-aria="ph.pass2">
+          <button type="button" data-action="eye" data-arg="authPass2" data-i18n-aria="btn.show_pass">👁</button>
+        </div>
+        <button id="authSubmit" class="submit" type="submit">Создать аккаунт</button>
+        <p class="center only-in"><button type="button" class="link-btn" data-action="forgot" data-i18n="btn.forgot"></button></p>
+        <p class="hint" data-i18n="acc.hint"></p>
+        <div id="authMsg" aria-live="polite"></div>
+      </form>
+      <form id="resetForm" data-form="reset" novalidate hidden>
+        <h3 data-i18n="acc.reset_title"></h3>
+        <input id="resetEmail" type="email" maxlength="254" autocomplete="email" data-i18n-ph="ph.email" data-i18n-aria="ph.email">
+        <button class="submit" type="submit" data-i18n="btn.send_reset"></button>
+        <p class="center"><button type="button" class="link-btn" data-action="forgot-back" data-i18n="btn.back"></button></p>
+        <div id="resetMsg" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+  <div id="accountBox" hidden></div>
+</section>
+
+<!-- ================= Админ ================= -->
+<section id="admin" class="page">
+  <h1 tabindex="-1" data-i18n="ad.title">Админ-панель</h1>
+  <div id="adminBody"></div>
+</section>
+
+<!-- ================= О проекте ================= -->
+<section id="about" class="page">
+  <h1 tabindex="-1" data-i18n="about.title">О проекте Qalqan</h1>
+  <div class="card">
+    <h2 data-i18n="about.what"></h2>
+    <p data-i18n="about.what_p"></p>
+    <h2 data-i18n="about.how"></h2>
+    <ul>
+      <li data-i18n="about.how1"></li>
+      <li data-i18n="about.how2"></li>
+      <li data-i18n="about.how3"></li>
+      <li data-i18n="about.how4"></li>
+    </ul>
+  </div>
+  <div class="grid-2">
+    <div class="card"><h2 data-i18n="about.privacy"></h2><p data-i18n="about.privacy_p"></p></div>
+    <div class="card"><h2 data-i18n="about.security"></h2><p data-i18n="about.security_p"></p></div>
+    <div class="card"><h2 data-i18n="about.limits"></h2><p data-i18n="about.limits_p"></p></div>
+    <div class="card"><h2 data-i18n="about.help"></h2><p data-i18n="about.help_p"></p></div>
+  </div>
+</section>
+
+</main>
+
+<footer><p><a href="./" data-i18n="footer.site">Сайт Qalqan</a> · <span data-i18n="footer"></span></p></footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,23 +1,29 @@
 {
-  "name": "FraudShield",
-  "short_name": "FraudShield",
-  "start_url": "./index.html",
+  "id": "./",
+  "name": "Qalqan — проверка ссылок, SMS и QR",
+  "short_name": "Qalqan",
+  "description": "Проверка ссылок, SMS и QR-кодов на мошенничество: правила и 9 онлайн-источников угроз.",
+  "lang": "ru",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f7fb",
-  "theme_color": "#101d35",
+  "background_color": "#f2f7f5",
+  "theme_color": "#0e2c23",
+  "categories": ["security", "utilities"],
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "share_target": {
+    "action": "./app.html",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
+  "shortcuts": [
+    { "name": "Проверить ссылку", "url": "./app.html#home", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "QR-сканер", "url": "./app.html#qr", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "История", "url": "./app.html#history", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

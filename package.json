@@ -1,0 +1,10 @@
+{
+  "name": "qalqan",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Qalqan — проверка ссылок, SMS и QR-кодов на мошенничество (GitHub Pages + Supabase)",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "UNLICENSED"
+}
