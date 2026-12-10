@@ -72,17 +72,49 @@ function buildTurns(history: Any[], text: string): Turn[] {
 
 type Result = { answer?: string; status?: number; detail?: string };
 
-async function askGroq(turns: Turn[]): Promise<Result> {
+// Модели у Groq периодически снимают с поддержки — если заданной нет, берём лучшую из доступных
+let groqModel = env("GROQ_MODEL") || GROQ_MODEL;
+async function pickGroqModel(): Promise<string | null> {
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${GROQ_KEY}` } });
+    const d = await r.json().catch(() => null) as Any;
+    const ids: string[] = (Array.isArray(d?.data) ? d.data : [])
+      .filter((m: Any) => m?.active !== false).map((m: Any) => String(m?.id ?? ""))
+      .filter((id: string) => id && !/whisper|guard|tts|orpheus|playai|prompt|embed|vision|compound/i.test(id));
+    for (const re of [/gpt-oss-120b/i, /llama-4-maverick/i, /llama-3\.3-70b/i, /llama-4/i, /qwen/i, /kimi/i, /llama/i, /gpt-oss/i]) {
+      const hit = ids.find((id) => re.test(id));
+      if (hit) return hit;
+    }
+    return ids[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function groqCall(turns: Turn[], model: string) {
   const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${GROQ_KEY}` },
     body: JSON.stringify({
-      model: GROQ_MODEL, temperature: 0.4, max_tokens: 1500,
+      model, temperature: 0.4, max_tokens: 1500,
       messages: [{ role: "system", content: SYSTEM }, ...turns.map((x) => ({ role: x.role, content: x.text }))],
     }),
   });
   const d = await r.json().catch(() => null) as Any;
-  const answer = String(d?.choices?.[0]?.message?.content ?? "").trim();
+  return { r, d, answer: String(d?.choices?.[0]?.message?.content ?? "").trim() };
+}
+
+async function askGroq(turns: Turn[]): Promise<Result> {
+  let { r, d, answer } = await groqCall(turns, groqModel);
+  const msg = String(d?.error?.message ?? "");
+  if (!answer && (r.status === 404 || /model/i.test(msg) && /exist|decommission|deprecat|not found/i.test(msg))) {
+    const next = await pickGroqModel();
+    if (next && next !== groqModel) {
+      console.log("groq: model", groqModel, "unavailable, switching to", next);
+      groqModel = next;
+      ({ r, d, answer } = await groqCall(turns, groqModel));
+    }
+  }
   return r.ok && answer ? { answer } : { status: r.status, detail: String(d?.error?.message ?? "").slice(0, 160) };
 }
 

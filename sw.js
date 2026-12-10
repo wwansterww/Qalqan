@@ -1,5 +1,5 @@
 // Qalqan — service worker: сайт открывается и без интернета (проверка по правилам работает офлайн).
-const CACHE = "qalqan-v21";
+const CACHE = "qalqan-v22";
 // Библиотеки с CDN: версии зафиксированы и проверяются по SRI
 const CDN = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js",

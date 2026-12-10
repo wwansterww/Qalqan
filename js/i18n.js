@@ -240,7 +240,7 @@
     /* ---------- Помощник ---------- */
     "as.title": "AI-помощник", "as.lead": "Спросите о мошенничестве или вставьте ссылку либо текст SMS — помощник проверит и объяснит.",
     "as.basic_note": "Сейчас отвечает базовый помощник по готовым правилам.",
-    "as.ai_note": "Отвечает AI (модель Llama 3.3). Номера карт автоматически скрываются перед отправкой.",
+    "as.ai_note": "Отвечает AI. Номера карт автоматически скрываются перед отправкой.",
     "as.ph": "Напишите вопрос или вставьте ссылку…", "as.send": "Отправить", "as.label": "Сообщение помощнику",
     "as.greet": "Здравствуйте! Я помощник Qalqan. Спросите о мошенничестве или вставьте ссылку либо текст SMS — я проверю.",
     "as.q1": "Что такое фишинг?", "as.q2": "Я ввёл данные карты на подозрительном сайте", "as.q3": "Как создать надёжный пароль?",
@@ -616,7 +616,7 @@
 
     "as.title": "AI assistant", "as.lead": "Ask about scams or paste a link or SMS text — the assistant will check and explain.",
     "as.basic_note": "You are talking to the basic rule-based assistant.",
-    "as.ai_note": "Answered by AI (Llama 3.3 model). Card numbers are hidden automatically before sending.",
+    "as.ai_note": "Answered by AI. Card numbers are hidden automatically before sending.",
     "as.ph": "Type a question or paste a link…", "as.send": "Send", "as.label": "Message to the assistant",
     "as.greet": "Hello! I am the Qalqan assistant. Ask about scams or paste a link or SMS text and I will check it.",
     "as.q1": "What is phishing?", "as.q2": "I entered my card details on a suspicious site", "as.q3": "How do I create a strong password?",
