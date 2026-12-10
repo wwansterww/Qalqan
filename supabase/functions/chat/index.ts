@@ -131,17 +131,17 @@ Deno.serve(async (req: Request) => {
   const providers: [string, (t: Turn[]) => Promise<Result>][] = [];
   if (GROQ_KEY) providers.push(["groq", askGroq]);
   if (GEMINI_KEY) providers.push(["gemini", askGemini]);
-  let last: Result & { provider?: string } = {};
+  const errors: string[] = [];
   for (const [name, ask] of providers) {
     try {
       const res = await ask(turns);
       if (res.answer) return json({ answer: res.answer.slice(0, 6000), provider: name });
       console.error(name + " error", res.status, res.detail);
-      last = { ...res, provider: name };
+      errors.push(`${name} ${res.status ?? ""}: ${res.detail || "empty answer"}`);
     } catch (e) {
       console.error(name + " fetch failed", String(e));
-      last = { detail: String(e).slice(0, 160), provider: name };
+      errors.push(`${name}: ${String(e).slice(0, 120)}`);
     }
   }
-  return json({ error: "ai_unavailable", provider: last.provider, status: last.status, detail: last.detail }, 502);
+  return json({ error: "ai_unavailable", detail: errors.join(" | ").slice(0, 300) }, 502);
 });

@@ -480,10 +480,10 @@
         const res = error && error.context;
         if (res && typeof res.json === "function") {
           const d = await res.clone().json();
-          detail = [d && d.status, d && (d.detail || d.error)].filter(Boolean).join(" ");
+          detail = String((d && (d.detail || d.error)) || "");
         }
       } catch (e) { /* ответ не JSON */ }
-      throw fail("ai_unavailable", { detail: detail.slice(0, 160) });
+      throw fail("ai_unavailable", { detail: detail.slice(0, 300) });
     }
     return data.answer;
   }
