@@ -11,6 +11,7 @@
 //   VIRUSTOTAL_API_KEY       — https://www.virustotal.com → профиль → API key (бесплатно: 4 запроса/мин)
 //   URLHAUS_AUTH_KEY         — https://auth.abuse.ch → Auth-Key
 //
+// Заблокированному пользователю (бан в админ-панели) функция отвечает 403 { error: "banned" }.
 // Лимит (Basic 10 / Premium 300 в день) списывает SQL-функция fs_consume_quota()
 // от имени пользователя, поэтому без входа в аккаунт функция не работает.
 // Функция без зависимостей: только fetch. Деплой: supabase functions deploy check-url --no-verify-jwt
@@ -435,6 +436,7 @@ Deno.serve(async (req: Request) => {
   if (q.status === 401 || q.status === 403) return json({ error: "auth_required" }, 401);
   if (!q.ok || !q.data) return json({ error: "quota_unavailable", detail: q.data?.message ?? null }, 502);
   const quota = q.data;
+  if (quota.banned) return json({ error: "banned" }, 403);
   if (!quota.allowed) return json({ limited: true, quota, url: u.href });
 
   const key = u.href + "|" + (quota.premium ? 1 : 0);

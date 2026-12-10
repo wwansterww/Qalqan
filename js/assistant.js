@@ -28,8 +28,8 @@
       ru: "Фишинг — это обман, при котором мошенники выдают себя за банк, магазин или знакомого, чтобы получить пароли, данные карты или деньги.\nПризнаки: спешка и угрозы, неожиданный выигрыш, странный адрес сайта, просьба назвать код.",
       en: "Phishing is when scammers pretend to be a bank, shop or someone you know to get passwords, card data or money.\nWarning signs: urgency and threats, surprise prizes, odd web addresses, requests for codes." },
     { keys: /премиум|premium|оплат|купить|подписк|тариф|pay|price|buy|trial|пробн/i,
-      ru: () => `Premium: ₸1 990 в месяц или ₸4 990 за 3 месяца, первые 3 дня — бесплатно (кнопка на вкладке «Тарифы»). В Premium: ${B.me.premium_limit} полных онлайн-проверок в день вместо ${B.me.free_limit}, анализ содержимого страниц, QR-сканер и AI-помощник. Оплата — через Kaspi с чеком, Premium включает администратор после проверки.`,
-      en: () => `Premium costs ₸1,990 per month or ₸4,990 for 3 months, and the first 3 days are free (see “Pricing”). It gives ${B.me.premium_limit} full online checks per day instead of ${B.me.free_limit}, page content analysis, the QR scanner and the AI assistant.` },
+      ru: () => `Premium: неделя — ${App.price("w1")}, месяц — ${App.price("m1")}, год — ${App.price("y1")} (вкладка «Тарифы»). Бесплатного пробного периода нет. В Premium: ${B.me.premium_limit} полных онлайн-проверок в день вместо ${B.me.free_limit}, анализ содержимого страниц, QR-сканер и AI-помощник. Как оплатить: оформите заказ — получите код, переведите сумму на карту с этим кодом в комментарии и прикрепите чек. Подписка включится, когда администратор подтвердит перевод.`,
+      en: () => `Premium: a week — ${App.price("w1")}, a month — ${App.price("m1")}, a year — ${App.price("y1")} (see “Pricing”). There is no free trial. It gives ${B.me.premium_limit} full online checks per day instead of ${B.me.free_limit}, page content analysis, the QR scanner and the AI assistant. To pay, create an order, transfer the amount to the card with the order code in the comment and attach the receipt. The subscription starts when an administrator confirms the transfer.` },
     { keys: /ссылк|сайт|link|website|url/i,
       ru: "Вставьте ссылку или весь текст SMS прямо сюда — я проверю их по правилам и онлайн-базам угроз. Не открывайте подозрительную ссылку.",
       en: "Paste the link or the whole SMS here and I will check it with rules and online threat databases. Do not open a suspicious link." },
@@ -155,9 +155,8 @@
     if (aiAvailable()) { note.className = "notice safe"; note.textContent = t("as.ai_note"); return; }
     note.className = "notice";
     if (B.me.is_premium) { note.textContent = t("as.basic_note"); return; } // демо-режим без сервера
-    const btn = !B.user ? `<a class="btn btn-gold btn-sm" href="#account?next=assistant">${th("lock.login")}</a>`
-      : !B.me.trial_used ? `<button class="btn btn-gold btn-sm" type="button" data-action="trial">${th("lock.trial")}</button>`
-      : `<a class="btn btn-gold btn-sm" href="#pricing">${th("lock.plans")}</a>`;
+    const btn = !B.user ? `<a class="btn btn-gold btn-sm" href="#account?next=pricing">${th("lock.login")}</a>`
+      : `<a class="btn btn-gold btn-sm" href="#pricing">${th("lock.trial")}</a>`;
     App.html(note, `${th("as.basic_note")}<br>${btn}`);
   }
 

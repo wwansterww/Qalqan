@@ -24,6 +24,7 @@
   function defaultMe() {
     return {
       is_premium: mode === "local", premium_until: null, trial_used: false, is_admin: false, demo: mode === "local",
+      banned: false, ban_reason: null, email_verified: mode === "local", admin_pending: null,
       web_checks_today: 0, daily_limit: LIMITS.free, free_limit: LIMITS.free, premium_limit: LIMITS.premium,
     };
   }
@@ -140,6 +141,36 @@
     const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw authError(error);
   }
+  // Публичные настройки входа Supabase: включён ли Google, нужно ли подтверждать почту
+  let authCfg = null;
+  async function authSettings() {
+    if (authCfg) return authCfg;
+    if (mode !== "cloud") return {};
+    try {
+      const base = String(CFG.SUPABASE_URL).replace(/\/+$/, "");
+      const r = await fetchTimeout(base + "/auth/v1/settings", { headers: { apikey: CFG.SUPABASE_ANON_KEY } }, 6000);
+      authCfg = r.ok ? await r.json() : {};
+    } catch (e) { authCfg = {}; }
+    return authCfg;
+  }
+  const googleEnabled = async () => !!((await authSettings()).external || {}).google;
+
+  // Вход через Google: Google сам подтверждает, что почта существует. После входа вернёмся на нужную страницу.
+  async function signInWithGoogle(next) {
+    needServer();
+    if (!(await googleEnabled())) throw fail("err.google");
+    try { if (next) sessionStorage.setItem("fs_after_login", next); } catch (e) { /* без sessionStorage — просто на главную */ }
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: siteUrl(), queryParams: { prompt: "select_account" } } });
+    if (error) {
+      const m = String(error.message || "").toLowerCase();
+      throw m.includes("provider") && (m.includes("not enabled") || m.includes("unsupported")) ? fail("err.google") : authError(error);
+    }
+  }
+  async function resendConfirm(email) {
+    needServer();
+    const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: siteUrl() } });
+    if (error) throw authError(error);
+  }
   async function signOut() {
     if (sb) await sb.auth.signOut().catch(() => {});
     await setSession(null);
@@ -248,6 +279,15 @@
     emit("me", me);
   }
 
+  // Код ошибки из ответа Edge Function (например, { error: "banned" } со статусом 403)
+  async function fnErrorCode(error) {
+    try {
+      const res = error && error.context;
+      if (res && typeof res.json === "function") { const d = await res.clone().json(); return d && d.error ? String(d.error) : ""; }
+    } catch (e) { /* ответ не JSON */ }
+    return "";
+  }
+
   /* Полная проверка через сервер (если вошли), иначе — из браузера */
   async function checkOnline(url) {
     if (sb && user) {
@@ -257,6 +297,11 @@
         if (!error && data && data.limited) {
           applyQuota(data.quota);
           return { source: "browser", limited: true, quota: data.quota, checks: await browserChecks(url) };
+        }
+        if (error && (await fnErrorCode(error)) === "banned") {
+          me = Object.assign({}, me, { banned: true, is_premium: false });
+          emit("me", me);
+          return { source: "browser", banned: true, checks: await browserChecks(url) };
         }
         console.warn("check-url", error || data);
       } catch (e) { console.warn("check-url", e); }
@@ -339,13 +384,18 @@
     return error ? null : data;
   }
 
-  /* ---------- Premium: пробный период и оплата ---------- */
+  /* ---------- Ошибки сервера → понятные тексты ---------- */
   function rpcError(error) {
     const m = String((error && error.message) || "");
     if (error && error.code === "23505") return fail("co.err_dup");
-    for (const [k, key] of [["trial_used", "trial.used"], ["already_premium", "trial.already"], ["too_many_pending", "co.err_many"],
-      ["bad_receipt_path", "co.err_upload"], ["bad_receipt", "co.err_receipt"], ["forbidden", "ad.forbidden"],
-      ["user_not_found", "ad.err_not_found"], ["not_authenticated", "co.login"]]) if (m.includes(k)) return fail(key);
+    if (m.includes("duplicate_receipt")) return fail("co.err_dup");
+    for (const [k, key] of [["trial_disabled", "trial.disabled"], ["trial_used", "trial.used"], ["already_premium", "trial.already"],
+      ["too_many_pending", "co.err_many"], ["bad_receipt_path", "co.err_upload"], ["bad_receipt", "co.err_receipt"],
+      ["order_expired", "co.err_expired"], ["order_closed", "co.err_closed"], ["order_not_found", "co.err_closed"],
+      ["bad_plan", "co.err_plan"], ["email_not_verified", "err.not_verified"], ["banned", "err.banned"],
+      ["cannot_target_self", "ad.err_self"], ["target_is_admin", "ad.err_admin_target"], ["last_admin", "ad.err_last_admin"],
+      ["target_banned", "ad.err_banned_target"], ["bad_chat_id", "ad.err_chat"], ["forbidden", "ad.forbidden"],
+      ["permission denied", "ad.forbidden"], ["user_not_found", "ad.err_not_found"], ["not_authenticated", "co.login"]]) if (m.includes(k)) return fail(key);
     if (/failed to fetch|network/i.test(m)) return fail("err.network");
     return fail("err.generic", { msg: m || "unknown" });
   }
@@ -360,20 +410,39 @@
     } catch (e) { console.warn("notify", e); return null; }
   }
 
-  async function startTrial() {
+  /* ---------- Тарифы и заказы ---------- */
+  // Цены по умолчанию — только для показа, если база недоступна; сумму заказа всегда считает сервер
+  const DEFAULT_PLANS = [
+    { code: "w1", amount: 200, days: 7, active: true, sort: 1 },
+    { code: "m1", amount: 500, days: 30, active: true, sort: 2 },
+    { code: "y1", amount: 3000, days: 365, active: true, sort: 3 },
+  ];
+  let plansCache = null;
+  async function plans(force) {
+    if (plansCache && !force) return plansCache;
+    if (sb) {
+      try {
+        const { data, error } = await sb.from("plans").select("code,amount,days,active,sort").order("sort");
+        if (!error && Array.isArray(data) && data.length) { plansCache = data; return plansCache; }
+        if (error) console.warn("plans", error);
+      } catch (e) { console.warn("plans", e); }
+    }
+    return DEFAULT_PLANS;
+  }
+
+  async function createOrder(plan) {
     needServer();
-    if (!user) throw fail("trial.login");
-    const { error } = await sb.rpc("fs_start_trial");
+    if (!user) throw fail("co.login");
+    const { data, error } = await sb.rpc("fs_create_order", { p_plan: plan });
     if (error) throw rpcError(error);
-    await refreshMe();
-    notify("trial_started");
-    return me;
+    return data;
   }
 
   const RECEIPT_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf" };
   const receiptOk = (file) => !!file && !!RECEIPT_TYPES[file.type] && file.size > 0 && file.size <= 5 * 1024 * 1024;
 
-  async function submitPayment({ plan, receipt, file }) {
+  // Чек по заказу: файл в закрытое хранилище receipts/<user_id>/…, затем заявка уходит админу
+  async function submitReceipt({ order, receipt, file }) {
     needServer();
     if (!user) throw fail("co.login");
     if (!receiptOk(file)) throw fail("co.err_file");
@@ -381,10 +450,17 @@
     const path = user.id + "/" + Date.now() + "-" + rand + "." + RECEIPT_TYPES[file.type];
     const up = await sb.storage.from("receipts").upload(path, file, { contentType: file.type, upsert: false, cacheControl: "3600" });
     if (up.error) { console.warn("receipt upload", up.error); throw fail("co.err_upload"); }
-    const { data, error } = await sb.rpc("fs_submit_payment", { p_plan: plan, p_receipt: receipt, p_receipt_path: path });
+    const { data, error } = await sb.rpc("fs_submit_receipt", { p_order: String(order), p_receipt: receipt, p_receipt_path: path });
     if (error) throw rpcError(error);
     const res = await notify("payment_submitted", data && data.id);
-    return Object.assign({}, data, { mailed: !!(res && res.sent) });
+    return Object.assign({}, data, { notified: !!(res && (res.sent || res.telegram)) });
+  }
+
+  async function cancelOrder(order) {
+    needServer();
+    const { data, error } = await sb.rpc("fs_cancel_order", { p_order: String(order) });
+    if (error) throw rpcError(error);
+    return data;
   }
 
   async function myPayments() {
@@ -425,6 +501,56 @@
       if (error) throw rpcError(error);
       return data;
     },
+    async users(query, filter, offset) {
+      const { data, error } = await sb.rpc("fs_admin_users", { p_query: query || null, p_filter: filter || "all", p_limit: 50, p_offset: offset || 0 });
+      if (error) throw rpcError(error);
+      return data || { total: 0, items: [] };
+    },
+    async setPremium(userId, days) {
+      const { data, error } = await sb.rpc("fs_admin_set_premium", { p_user: userId, p_days: days });
+      if (error) throw rpcError(error);
+      return data;
+    },
+    async setAdmin(userId, on) {
+      const { data, error } = await sb.rpc("fs_admin_set_admin", { p_user: userId, p_on: !!on });
+      if (error) throw rpcError(error);
+      return data;
+    },
+    // Бан, разбан и удаление идут через Edge Function "admin": ей нужен служебный ключ для Supabase Auth
+    async userAction(action, userId, reason) {
+      const { data, error } = await timeout(sb.functions.invoke("admin", { body: { action, user_id: userId, reason: reason || null } }), 30000);
+      if (error) {
+        const code = await fnErrorCode(error);
+        throw code ? rpcError({ message: code }) : fail("err.server");
+      }
+      return data;
+    },
+    async log() {
+      const { data, error } = await sb.rpc("fs_admin_log", { p_limit: 150 });
+      if (error) throw rpcError(error);
+      return data || [];
+    },
+    async setPlan(code, amount, days, active) {
+      const { data, error } = await sb.rpc("fs_admin_set_plan", { p_code: code, p_amount: amount, p_days: days, p_active: !!active });
+      if (error) throw rpcError(error);
+      plansCache = null;
+      return data;
+    },
+    async myTg() {
+      const { data, error } = await sb.rpc("fs_admin_my_tg");
+      if (error) throw rpcError(error);
+      return (data && data.tg_chat_id) || "";
+    },
+    async setTg(chatId) {
+      const { data, error } = await sb.rpc("fs_admin_set_tg", { p_chat_id: chatId || null });
+      if (error) throw rpcError(error);
+      return data;
+    },
+    async tgTest() {
+      const { data, error } = await timeout(sb.functions.invoke("notify", { body: { event: "tg_test" } }), 20000);
+      if (error) return { ok: false, error: (await fnErrorCode(error)) || "server" };
+      return data || { ok: false };
+    },
     async receiptUrl(path) {
       const { data, error } = await sb.storage.from("receipts").createSignedUrl(path, 120);
       if (error || !data) throw fail("common.error");
@@ -436,8 +562,8 @@
     init, mode, LIMITS, receiptOk,
     get online() { return online; }, get user() { return user; }, get me() { return me; }, get setupProblem() { return setupProblem; },
     on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
-    signUp, signIn, signOut, resetPassword, updatePassword, pwnedCount, refreshMe,
+    signUp, signIn, signInWithGoogle, googleEnabled, resendConfirm, signOut, resetPassword, updatePassword, pwnedCount, refreshMe,
     checkOnline, browserChecks, saveCheck, listChecks, clearChecks, myStats, publicStats,
-    startTrial, submitPayment, myPayments, notify, chat, admin,
+    plans, createOrder, submitReceipt, cancelOrder, myPayments, notify, chat, admin,
   };
 })();

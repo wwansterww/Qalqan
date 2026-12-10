@@ -79,6 +79,7 @@ Deno.serve(async (req: Request) => {
 
   const me = await rpc("fs_me", auth, req.headers.get("apikey") || SUPABASE_ANON_KEY);
   if (!me.ok) return json({ error: "auth_required" }, 401);
+  if (me.data?.banned) return json({ error: "banned" }, 403);
   if (!me.data?.is_premium) return json({ error: "premium_required" }, 403);
 
   // Номера карт не отправляем в Google даже случайно

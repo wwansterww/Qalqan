@@ -1,31 +1,33 @@
-// Qalqan — Edge Function "notify": email-уведомления.
+// Qalqan — Edge Function "notify": уведомления в Telegram и на почту.
 //
 // Сайт вызывает после события: supabase.functions.invoke("notify", { body: { event, payment_id, lang } })
-//   payment_submitted — новая заявка на оплату → письмо администратору + подтверждение пользователю
-//   payment_reviewed  — админ подтвердил/отклонил оплату → письмо пользователю
-//   trial_started     — включён пробный Premium → письмо пользователю
-// Что и кому отправлять, решает база (fs_claim_notification): письмо уходит один раз,
+//   payment_submitted — пользователь отправил чек по заказу → сообщение админам в Telegram
+//                       (+ письмо админу и пользователю, если настроена почта)
+//   payment_reviewed  — админ подтвердил/отклонил оплату → письмо пользователю (если настроена почта)
+//   tg_test           — админ проверяет, что Telegram подключён (тестовое сообщение в его чат)
+// Что и кому отправлять, решает база (fs_claim_notification): каждое уведомление уходит один раз,
 // чужие заявки и «админские» события обычному пользователю недоступны.
 //
 // Секреты (Supabase → Edge Functions → Secrets):
-//   BREVO_API_KEY  — рекомендуется: бесплатно 300 писем/день, можно слать любым адресатам
-//                    после подтверждения адреса отправителя (Brevo → Senders)
-//   или RESEND_API_KEY — без своего домена Resend шлёт только на почту владельца аккаунта
-//   EMAIL_FROM     — "Qalqan <ваш-подтверждённый@адрес>"
-//   ADMIN_EMAIL    — почта администратора (можно несколько через запятую)
-//   SITE_URL       — адрес сайта, например https://ayazhan06b-maker.github.io/fraudshield/
+//   TELEGRAM_BOT_TOKEN — токен бота от @BotFather; chat id каждого админа задаётся в админ-панели сайта
+//   BREVO_API_KEY      — письма (бесплатно 300/день); или RESEND_API_KEY
+//   EMAIL_FROM         — "Qalqan <подтверждённый@адрес>"
+//   ADMIN_EMAIL        — почта администратора для писем о новых заявках (можно несколько через запятую)
+//   SITE_URL           — адрес сайта, например https://qalqan-dusky.vercel.app/
 // Деплой: supabase functions deploy notify --no-verify-jwt
 
 const env = (k: string): string => Deno.env.get(k) ?? "";
 const SUPABASE_URL = env("SUPABASE_URL");
 const SUPABASE_ANON_KEY = env("SUPABASE_ANON_KEY");
+const TG_TOKEN = env("TELEGRAM_BOT_TOKEN");
 const BREVO_KEY = env("BREVO_API_KEY");
 const RESEND_KEY = env("RESEND_API_KEY");
 const EMAIL_FROM = env("EMAIL_FROM") || (RESEND_KEY ? "Qalqan <onboarding@resend.dev>" : "");
 const ADMIN_EMAILS = env("ADMIN_EMAIL").split(",").map((s) => s.trim()).filter(Boolean);
-const SITE_URL = (env("SITE_URL") || "https://ayazhan06b-maker.github.io/fraudshield/").replace(/\/?$/, "/");
+const SITE_URL = (env("SITE_URL") || "https://qalqan-dusky.vercel.app/").replace(/\/?$/, "/");
 // Приложение (проверка, аккаунт, оплата, админка) — app.html; SITE_URL — главная страница
 const APP_URL = SITE_URL + "app.html";
+const EMAIL_ON = (!!BREVO_KEY || !!RESEND_KEY) && !!EMAIL_FROM;
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -45,24 +47,29 @@ const esc = (s: unknown) =>
 const money = (n: unknown) => new Intl.NumberFormat("ru-RU").format(Number(n) || 0) + " ₸";
 const date = (s: unknown, lang: string) =>
   s ? new Date(String(s)).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { timeZone: "Asia/Almaty", day: "numeric", month: "long", year: "numeric" }) : "—";
-const planName = (p: string, lang: string) =>
-  lang === "en" ? (p === "m3" ? "Premium, 3 months" : "Premium, 1 month") : (p === "m3" ? "Premium на 3 месяца" : "Premium на 1 месяц");
+const PLAN_NAMES: Record<string, [string, string]> = {
+  w1: ["Premium на неделю", "Premium, 1 week"],
+  m1: ["Premium на месяц", "Premium, 1 month"],
+  y1: ["Premium на год", "Premium, 1 year"],
+  m3: ["Premium на 3 месяца", "Premium, 3 months"],
+};
+const planName = (p: string, lang: string) => (PLAN_NAMES[p] || PLAN_NAMES.m1)[lang === "en" ? 1 : 0];
 
 function layout(title: string, rows: string, button?: { href: string; label: string }, footer = "") {
   const btn = button
-    ? `<p style="margin:24px 0"><a href="${esc(button.href)}" style="background:#1f7a5f;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">${esc(button.label)}</a></p>`
+    ? `<p style="margin:24px 0"><a href="${esc(button.href)}" style="background:#1f6b55;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">${esc(button.label)}</a></p>`
     : "";
-  return `<!doctype html><html><body style="margin:0;background:#f2f7f5;font-family:Arial,sans-serif;color:#12302a">
+  return `<!doctype html><html><body style="margin:0;background:#eef6f2;font-family:Arial,sans-serif;color:#0c1f19">
 <div style="max-width:560px;margin:0 auto;padding:24px">
-<div style="background:#0e2c23;color:#fff;padding:18px 22px;border-radius:14px 14px 0 0;font-size:18px;font-weight:bold">🛡 Qalqan</div>
+<div style="background:#0e2c23;color:#fff;padding:18px 22px;border-radius:14px 14px 0 0;font-size:18px;font-weight:bold">Qalqan</div>
 <div style="background:#fff;padding:22px;border-radius:0 0 14px 14px">
 <h2 style="margin:0 0 14px;font-size:20px">${esc(title)}</h2>${rows}${btn}
-<p style="color:#718096;font-size:12px;margin-top:22px">${footer}</p></div></div></body></html>`;
+<p style="color:#67807a;font-size:12px;margin-top:22px">${footer}</p></div></div></body></html>`;
 }
 const p = (s: string) => `<p style="line-height:1.5;margin:0 0 10px">${s}</p>`;
 const table = (pairs: [string, unknown][]) =>
   `<table style="border-collapse:collapse;width:100%;margin:8px 0 4px">${pairs.map(([k, v]) =>
-    `<tr><td style="padding:6px 0;color:#65738a;width:40%">${esc(k)}</td><td style="padding:6px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
+    `<tr><td style="padding:6px 0;color:#67807a;width:40%">${esc(k)}</td><td style="padding:6px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
 const textOf = (lines: string[]) => lines.filter(Boolean).join("\n");
 
 function buildMails(kind: string, d: Any, lang: string): Mail[] {
@@ -72,26 +79,28 @@ function buildMails(kind: string, d: Any, lang: string): Mail[] {
   const mails: Mail[] = [];
   if (kind === "submitted") {
     for (const admin of ADMIN_EMAILS) {
-      const rows = table([["Пользователь", d.name || "—"], ["Почта", d.email], ["Телефон", d.phone || "—"], ["Тариф", planName(d.plan, "ru")],
-        ["Сумма", money(d.amount)], ["Номер чека", d.receipt_no], ["Заявка", "#" + d.id]]);
+      const rows = table([["Код заказа", d.code || "—"], ["Пользователь", d.name || "—"], ["Почта", d.email], ["Телефон", d.phone || "—"],
+        ["Тариф", planName(d.plan, "ru")], ["Сумма", money(d.amount)], ["Номер чека", d.receipt_no]]);
       mails.push({
-        to: admin, subject: `💳 Новая оплата на проверку: ${money(d.amount)} — ${d.email}`,
-        html: layout("Новая заявка на оплату", p("Пользователь отправил чек. Проверьте поступление денег и подтвердите или отклоните заявку.") + rows,
+        to: admin, subject: `Новая оплата на проверку: ${money(d.amount)}, ${d.code || "#" + d.id} — ${d.email}`,
+        html: layout("Новая заявка на оплату",
+          p("Пользователь отправил чек. Проверьте, что перевод с этим кодом пришёл на карту, и подтвердите или отклоните заявку.") + rows,
           { href: APP_URL + "#admin", label: "Открыть админ-панель" }),
-        text: textOf([`Новая заявка #${d.id}`, `${d.name || ""} ${d.email} ${d.phone || ""}`, `${planName(d.plan, "ru")}, ${money(d.amount)}, чек ${d.receipt_no}`, APP_URL + "#admin"]),
+        text: textOf([`Новая заявка ${d.code || "#" + d.id}`, `${d.name || ""} ${d.email} ${d.phone || ""}`,
+          `${planName(d.plan, "ru")}, ${money(d.amount)}, чек ${d.receipt_no}`, APP_URL + "#admin"]),
       });
     }
     if (d.email) {
       mails.push({
         to: d.email,
-        subject: en ? "We received your payment request — Qalqan" : "Заявка на оплату получена — Qalqan",
+        subject: en ? "We received your payment — Qalqan" : "Заявка на оплату получена — Qalqan",
         html: layout(en ? "Payment request received" : "Заявка на оплату получена",
-          p(en ? `Thank you! Your request #${esc(d.id)} for ${esc(planName(d.plan, "en"))} (${esc(money(d.amount))}) is waiting for review.`
-            : `Спасибо! Заявка №${esc(d.id)} на ${esc(planName(d.plan, "ru"))} (${esc(money(d.amount))}) ждёт проверки.`) +
-          p(en ? "An administrator checks the receipt, usually within 24 hours. We will email you as soon as Premium is active."
-            : "Администратор проверит чек — обычно в течение 24 часов. Как только Premium включится, мы пришлём письмо."),
+          p(en ? `Thank you! Order ${esc(d.code)} for ${esc(planName(d.plan, "en"))} (${esc(money(d.amount))}) is waiting for review.`
+            : `Спасибо! Заказ ${esc(d.code)} — ${esc(planName(d.plan, "ru"))} (${esc(money(d.amount))}) — ждёт проверки.`) +
+          p(en ? "An administrator checks that the transfer has arrived, usually within 24 hours. We will email you as soon as Premium is active."
+            : "Администратор проверит, что перевод пришёл, — обычно в течение 24 часов. Как только Premium включится, мы пришлём письмо."),
           { href: APP_URL + "#account", label: en ? "Payment status" : "Статус оплаты" }, foot),
-        text: en ? `Request #${d.id} received. We will notify you after review.` : `Заявка №${d.id} получена. Сообщим после проверки.`,
+        text: en ? `Order ${d.code} received. We will notify you after review.` : `Заказ ${d.code} получен. Сообщим после проверки.`,
       });
     }
   } else if (kind === "reviewed" && d.email) {
@@ -99,10 +108,10 @@ function buildMails(kind: string, d: Any, lang: string): Mail[] {
     mails.push(approved
       ? {
         to: d.email,
-        subject: en ? `✅ Payment confirmed — Premium until ${date(d.premium_until, "en")}` : `✅ Оплата подтверждена — Premium до ${date(d.premium_until, "ru")}`,
+        subject: en ? `Payment confirmed — Premium until ${date(d.premium_until, "en")}` : `Оплата подтверждена — Premium до ${date(d.premium_until, "ru")}`,
         html: layout(en ? "Premium is active" : "Premium активирован",
-          p(en ? `Your payment for ${esc(planName(d.plan, "en"))} has been confirmed.` : `Оплата ${esc(planName(d.plan, "ru"))} подтверждена.`) +
-          table([[en ? "Active until" : "Действует до", date(d.premium_until, lang)], [en ? "Amount" : "Сумма", money(d.amount)]]) +
+          p(en ? `Your payment for ${esc(planName(d.plan, "en"))} has been confirmed.` : `Оплата: ${esc(planName(d.plan, "ru"))} — подтверждена.`) +
+          table([[en ? "Active until" : "Действует до", date(d.premium_until, lang)], [en ? "Amount" : "Сумма", money(d.amount)], [en ? "Order" : "Заказ", d.code || "—"]]) +
           p(en ? "QR scanner, AI assistant, page content analysis and 300 online checks per day are now available."
             : "Теперь доступны QR-сканер, AI-помощник, анализ содержимого страниц и 300 онлайн-проверок в день."),
           { href: APP_URL + "#home", label: en ? "Open Qalqan" : "Открыть Qalqan" }, foot),
@@ -110,26 +119,15 @@ function buildMails(kind: string, d: Any, lang: string): Mail[] {
       }
       : {
         to: d.email,
-        subject: en ? "❌ Payment was not confirmed — Qalqan" : "❌ Оплата не подтверждена — Qalqan",
+        subject: en ? "Payment was not confirmed — Qalqan" : "Оплата не подтверждена — Qalqan",
         html: layout(en ? "Payment was not confirmed" : "Оплата не подтверждена",
-          p(en ? `We could not confirm request #${esc(d.id)}.` : `Мы не смогли подтвердить заявку №${esc(d.id)}.`) +
+          p(en ? `We could not confirm order ${esc(d.code || "#" + d.id)}.` : `Мы не смогли подтвердить заказ ${esc(d.code || "№" + d.id)}.`) +
           (d.admin_note ? table([[en ? "Reason" : "Причина", d.admin_note]]) : "") +
-          p(en ? "If you have paid, please submit the request again with the correct receipt or reply to this email."
-            : "Если вы оплатили, отправьте заявку ещё раз с правильным чеком или ответьте на это письмо."),
-          { href: APP_URL + "#checkout", label: en ? "Try again" : "Отправить заново" }, foot),
+          p(en ? "If you have paid, create a new order and attach the correct receipt, or reply to this email."
+            : "Если вы оплатили, создайте новый заказ и прикрепите правильный чек или ответьте на это письмо."),
+          { href: APP_URL + "#checkout", label: en ? "Try again" : "Оплатить заново" }, foot),
         text: (en ? "Payment was not confirmed. " : "Оплата не подтверждена. ") + (d.admin_note ? (en ? "Reason: " : "Причина: ") + d.admin_note : ""),
       });
-  } else if (kind === "trial" && d.email) {
-    mails.push({
-      to: d.email,
-      subject: en ? `⭐ Free Premium trial is active until ${date(d.premium_until, "en")}` : `⭐ Пробный Premium активен до ${date(d.premium_until, "ru")}`,
-      html: layout(en ? "Your free trial has started" : "Пробный период начался",
-        p(en ? "For 3 days you can use everything in Premium:" : "3 дня вам доступно всё из Premium:") +
-        p(en ? "• QR scanner (camera and photos)<br>• AI assistant<br>• page content analysis<br>• 300 online checks per day"
-          : "• QR-сканер (камера и фото)<br>• AI-помощник<br>• анализ содержимого страниц<br>• 300 онлайн-проверок в день"),
-        { href: APP_URL + "#home", label: en ? "Open Qalqan" : "Открыть Qalqan" }, foot),
-      text: en ? `Premium trial active until ${date(d.premium_until, "en")}.` : `Пробный Premium до ${date(d.premium_until, "ru")}.`,
-    });
   }
   return mails;
 }
@@ -160,6 +158,38 @@ async function sendEmail(m: Mail): Promise<{ to: string; ok: boolean; error?: st
   }
 }
 
+// ---------- Telegram ----------
+function tgOrder(d: Any): string {
+  const lines = [
+    "<b>💳 Новая заявка на оплату</b>",
+    `Код: <code>${esc(d.code || "#" + d.id)}</code>`,
+    `Тариф: ${esc(planName(d.plan, "ru"))}${d.days ? ` (${esc(d.days)} дн.)` : ""}`,
+    `Сумма: <b>${esc(money(d.amount))}</b>`,
+    `Пользователь: ${esc(d.name || "—")} — ${esc(d.email || "—")}`,
+  ];
+  if (d.phone) lines.push(`Телефон: ${esc(d.phone)}`);
+  lines.push(`Чек №: ${esc(d.receipt_no || "—")}`, "",
+    "Проверьте, что перевод с этим кодом пришёл на карту, и подтвердите заявку в админ-панели.");
+  return lines.join("\n");
+}
+
+async function sendTg(chatId: string, text: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true,
+        reply_markup: { inline_keyboard: [[{ text: "Открыть админ-панель", url: APP_URL + "#admin" }]] },
+      }),
+    });
+    const d = await r.json().catch(() => null) as Any;
+    return r.ok && d?.ok ? { ok: true } : { ok: false, error: String(d?.description ?? `http_${r.status}`).slice(0, 160) };
+  } catch (e) {
+    return { ok: false, error: String(e).slice(0, 160) };
+  }
+}
+
 async function rpc(fn: string, args: Record<string, unknown>, auth: string, apikey: string) {
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
@@ -173,7 +203,7 @@ async function rpc(fn: string, args: Record<string, unknown>, auth: string, apik
 }
 
 const mask = (email: string) => email.replace(/^(.).*(@.*)$/, "$1***$2");
-const KINDS: Record<string, string> = { payment_submitted: "submitted", payment_reviewed: "reviewed", trial_started: "trial" };
+const KINDS: Record<string, string> = { payment_submitted: "submitted", payment_reviewed: "reviewed" };
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -186,19 +216,39 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: "bad_json" }, 400);
   }
+  const apikey = req.headers.get("apikey") || SUPABASE_ANON_KEY;
+
+  // Проверка Telegram из админ-панели: сообщение в чат текущего админа
+  if (body?.event === "tg_test") {
+    if (!TG_TOKEN) return json({ ok: false, error: "tg_not_configured" });
+    const me = await rpc("fs_admin_my_tg", {}, auth, apikey);
+    if (!me.ok) return json({ ok: false, error: me.data?.message ?? "forbidden" }, me.status === 401 ? 401 : 403);
+    const chat = me.data?.tg_chat_id;
+    if (!chat) return json({ ok: false, error: "tg_no_chat" });
+    const r = await sendTg(String(chat), "<b>Qalqan</b>\nУведомления подключены: сюда будут приходить новые заявки на оплату.");
+    return json({ ok: r.ok, error: r.error });
+  }
+
   const kind = KINDS[String(body?.event)];
   if (!kind) return json({ error: "bad_event" }, 400);
-  if ((!BREVO_KEY && !RESEND_KEY) || !EMAIL_FROM) return json({ sent: 0, error: "email_not_configured" });
+  if (!EMAIL_ON && !TG_TOKEN) return json({ sent: 0, error: "not_configured" });
 
   const lang = body?.lang === "en" ? "en" : "ru";
   const paymentId = body?.payment_id == null ? null : String(body.payment_id).slice(0, 64);
-  const claim = await rpc("fs_claim_notification", { p_kind: kind, p_payment_id: paymentId },
-    auth, req.headers.get("apikey") || SUPABASE_ANON_KEY);
+  const claim = await rpc("fs_claim_notification", { p_kind: kind, p_payment_id: paymentId }, auth, apikey);
   if (claim.status === 401) return json({ error: "auth_required" }, 401);
   if (!claim.ok) return json({ sent: 0, error: claim.data?.message ?? "claim_failed" }, 400);
   if (!claim.data) return json({ sent: 0, skipped: "already_sent" });
+  const d = claim.data;
 
-  const results = await Promise.all(buildMails(kind, claim.data, lang).map(sendEmail));
+  let tg = 0;
+  if (kind === "submitted" && TG_TOKEN && Array.isArray(d.admin_tg)) {
+    const text = tgOrder(d);
+    const res = await Promise.all(d.admin_tg.filter(Boolean).map((c: unknown) => sendTg(String(c), text)));
+    for (const r of res) if (!r.ok) console.error("telegram failed", r.error);
+    tg = res.filter((r) => r.ok).length;
+  }
+  const results = EMAIL_ON ? await Promise.all(buildMails(kind, d, lang).map(sendEmail)) : [];
   for (const r of results) if (!r.ok) console.error("email failed", mask(r.to), r.error);
-  return json({ sent: results.filter((r) => r.ok).length, results: results.map((r) => ({ to: mask(r.to), ok: r.ok, error: r.error })) });
+  return json({ sent: results.filter((r) => r.ok).length, telegram: tg, results: results.map((r) => ({ to: mask(r.to), ok: r.ok, error: r.error })) });
 });

@@ -538,8 +538,98 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
 .toast.danger { background: #7a1f19; }
 .toast.safe { background: #0f4d33; }
 
+/* ---------- Вход через Google ---------- */
+.google-btn {
+  width: 100%; height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 14px;
+  border: 1px solid var(--line-3); border-radius: 13px; background: #fff; color: var(--ink); cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 600; transition: border-color .2s, box-shadow .2s;
+}
+.google-btn:hover { border-color: var(--ink); box-shadow: 0 8px 20px -14px rgba(12, 31, 25, .5); }
+.g-logo { width: 20px; height: 20px; flex: none; }
+.or { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; color: var(--faint); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+
+/* ---------- Шапка: бан и счётчик заявок ---------- */
+.banner.danger { background: var(--danger-bg); color: var(--danger); border-bottom-color: var(--danger-line); font-weight: 600; }
+.nav-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 6px; margin-left: 2px; border-radius: 999px; background: #e0961f; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0; line-height: 1; }
+
+/* ---------- Тарифы: выбор срока ---------- */
+.seg.period { margin: 0 0 16px; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); }
+.seg.period button { color: rgba(255, 255, 255, .7); }
+.seg.period button.on { background: var(--teal-lt); color: #04120e; }
+.seg.period em, .pick em { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(95, 227, 191, .2); color: var(--teal-lt); }
+.seg.period button.on em { background: rgba(4, 18, 14, .14); color: #04120e; }
+
+/* ---------- Оформление заказа ---------- */
+.co h3, .co-order h3 { margin-top: 0; font-size: 13px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--teal); }
+.co-order h3 { margin: 26px 0 14px; }
+.plan-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 8px 0 18px; }
+.pick {
+  position: relative; display: grid; gap: 4px; text-align: left; padding: 18px; border-radius: 18px; cursor: pointer;
+  border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font: inherit; transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.pick:hover { border-color: var(--teal-br); transform: translateY(-2px); }
+.pick.on { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(47, 180, 138, .16), 0 18px 34px -24px rgba(14, 44, 35, .7); }
+.pick-name { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+.pick em { background: var(--brand-50, #e9f4ef); color: var(--blue); letter-spacing: 0; }
+.pick-price { font-size: 30px; font-weight: 900; letter-spacing: -.04em; line-height: 1.1; }
+.pick-sub { font-size: 13px; color: var(--muted); }
+.co-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 0; margin-bottom: 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 600; }
+.co-total b { font-size: 28px; font-weight: 900; letter-spacing: -.03em; color: var(--ink); }
+.co .btn-primary { height: 52px; padding: 0 26px; font-size: 15.5px; }
+.order-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 20px; border-radius: 18px; color: #fff;
+  background: radial-gradient(70% 120% at 100% 0%, rgba(95, 227, 191, .22), transparent 60%), linear-gradient(150deg, #020607 0%, #0e2c23 60%, #17523f 100%); }
+.order-head .muted { color: rgba(255, 255, 255, .65); margin: 6px 0 0; }
+.order-head .btn-secondary { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .22); }
+.order-label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--teal-lt); }
+.order-code { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: .06em; line-height: 1.15; }
+.order-code.sm { display: inline-block; margin: 8px 0 4px; padding: 6px 12px; border-radius: 10px; font-size: 20px; color: var(--blue-deep); background: #e1f1ea; border: 1px dashed var(--teal-br); }
+.pay-steps { display: grid; gap: 14px; }
+.pay-step { padding: 16px 18px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); }
+.pay-step > b { display: block; margin-bottom: 8px; font-size: 15.5px; }
+.pay-amount { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 26px; font-weight: 900; letter-spacing: -.03em; }
+.pay-step .card-number { font-size: 19px; }
+.co-links { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.co-status { display: flex; gap: 18px; align-items: flex-start; }
+.co-status-icon { flex: none; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; color: #9a5b00; background: var(--warn-bg); box-shadow: inset 0 0 0 1px var(--warn-line); }
+.co-status-icon .ic { width: 26px; height: 26px; vertical-align: 0; }
+.co-status h3 { margin: 2px 0 8px; font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
+.acc-flags { display: grid; gap: 10px; margin: 0 0 18px; }
+.acc-flags .btn, .notice .btn-sm { margin-top: 10px; }
+
+/* ---------- Админ-панель ---------- */
+.ad-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; margin-bottom: 6px; }
+.ad-tabs::-webkit-scrollbar { display: none; }
+.ad-tabs button { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.ad-pay { gap: 6px; }
+.ad-pay-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ad-code { font-size: 18px; font-weight: 800; letter-spacing: .04em; color: var(--ink); }
+.ad-amount { margin-left: auto; font-size: 20px; font-weight: 900; letter-spacing: -.02em; color: var(--ink); }
+.ad-review { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.ad-review .ad-note { flex: 1 1 240px; width: auto; padding: 8px 12px; font-size: 14px; }
+.ad-search { margin-bottom: 14px; }
+.ad-search input { flex: 1 1 260px; width: auto; }
+.ad-user { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; padding: 16px 0; border-top: 1px solid var(--line); }
+.ad-user.is-banned .who { color: var(--danger); }
+.ad-user-main { flex: 1 1 320px; min-width: 0; display: grid; gap: 6px; }
+.ad-user-main .who { font-weight: 700; overflow-wrap: anywhere; }
+.ad-user-main .meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.ad-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.ad-user-actions { flex: 0 1 460px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ad-del { color: var(--danger); }
+.ad-del:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger); }
+.ad-steps { margin: 4px 0 16px; padding-left: 20px; color: var(--ink-soft); font-size: 14.5px; }
+.ad-steps li { margin: 6px 0; }
+.ad-tg input { flex: 1 1 220px; width: auto; }
+.ad-plan { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--line); }
+.ad-plan .field { margin: 0; flex: 0 1 150px; }
+.ad-plan .field input { padding: 9px 12px; }
+.ad-plan-name { flex: 0 0 90px; align-self: center; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink-soft); align-self: center; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+
 /* ---------- Адаптивность ---------- */
-@media (max-width: 1239px) {
+@media (max-width: 1365px) {
   .topbar-row { flex-wrap: wrap; row-gap: 0; padding-top: 12px; }
   .nav { order: 3; flex-basis: 100%; margin: 8px calc(var(--pad) * -1) 0; padding: 0 var(--pad) 12px; }
 }
@@ -578,6 +668,12 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
   .table th, .table td { padding: 10px 6px; font-size: 13px; }
   .msg { max-width: 92%; }
   .foot-row { flex-direction: column; align-items: flex-start; }
+  .plan-pick { grid-template-columns: 1fr; }
+  .pick { grid-template-columns: 1fr auto; align-items: baseline; }
+  .pick-sub { grid-column: 1 / -1; }
+  .co-status { flex-direction: column; }
+  .ad-user-actions { justify-content: flex-start; }
+  .ad-amount { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

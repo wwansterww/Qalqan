@@ -28,12 +28,17 @@
     "lg.hide_pass": "Скрыть пароль",
     "lg.need_email": "Введите корректный email.",
     "lg.need_pass": "Введите пароль.",
+    "lg.resent": "Письмо отправлено на {email}. Откройте его и нажмите ссылку.",
     "lg.reset_need_email": "Введите email выше — и мы пришлём ссылку для смены пароля.",
     "lg.demo": "Демо-режим: сервер не подключён, вход не нужен. Открываем приложение…",
     "lg.already": "Вы уже вошли — открываем приложение…",
   };
   const EN = {
     "lg.title": "Qalqan — Sign in",
+    "lg.or": "or",
+    "lg.google": "Continue with Google",
+    "lg.resend": "Resend the confirmation email",
+    "lg.resent": "Email sent to {email}. Open it and click the link.",
     "lg.runner": "Check before you click",
     "lg.header": "SIGN IN",
     "lg.home": "Qalqan — home page",
@@ -93,9 +98,11 @@
     if (B.user) { say(I.t("lg.already"), true); location.replace(target); }
   });
 
+  const resendBtn = $("resendBtn"), googleBtn = $("googleBtn");
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (busy) return;
+    resendBtn.hidden = true;
     const mail = email.value.trim().toLowerCase();
     if (B.mode !== "cloud") { say(I.t("lg.demo"), true); setTimeout(() => location.assign(target), 900); return; }
     if (!validEmail(mail)) { say(I.t("lg.need_email")); email.focus(); return; }
@@ -109,10 +116,46 @@
       location.replace(target);
     } catch (err) {
       say(errText(err));
+      resendBtn.hidden = !(err && err.key === "err.not_confirmed");
       pass.select();
     } finally {
       busy = false;
       btn.disabled = false;
+    }
+  });
+
+  /* ---------- Письмо с подтверждением почты ещё раз ---------- */
+  resendBtn.addEventListener("click", async () => {
+    const mail = email.value.trim().toLowerCase();
+    if (!validEmail(mail)) { say(I.t("lg.need_email")); email.focus(); return; }
+    resendBtn.disabled = true;
+    try {
+      await ready;
+      await B.resendConfirm(mail);
+      say(I.t("lg.resent", { email: mail }), true);
+      resendBtn.hidden = true;
+    } catch (err) {
+      say(errText(err));
+    } finally {
+      resendBtn.disabled = false;
+    }
+  });
+
+  /* ---------- Вход через Google: Google подтверждает, что почта настоящая ---------- */
+  // Кнопка появляется, только когда вход через Google включён в Supabase
+  if (B.mode === "cloud") ready.then(() => B.googleEnabled()).then((on) => {
+    googleBtn.hidden = !on;
+    document.querySelector(".login-or").hidden = !on;
+  }).catch(() => {});
+  googleBtn.addEventListener("click", async () => {
+    if (B.mode !== "cloud") { say(I.t("acc.server_off")); return; }
+    googleBtn.disabled = true;
+    try {
+      await ready;
+      await B.signInWithGoogle(next && PAGES.includes(next) && next !== "account" ? next : "");
+    } catch (err) {
+      say(errText(err));
+      googleBtn.disabled = false;
     }
   });
 

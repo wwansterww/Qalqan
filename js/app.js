@@ -10,10 +10,32 @@
 
   const PAGES = ["home", "qr", "history", "pricing", "checkout", "account", "assistant", "admin", "about"];
   const TITLES = { checkout: "co.title", admin: "ad.title" };
-  const PLANS = { m1: 1990, m3: 4990 };
   const ONLINE_MAX = 3; // в SMS онлайн проверяем первые 3 ссылки
   const actions = {}, forms = {}, hooks = {}, pageListeners = [];
   let current = null, ready = false, offline = false, afterLogin = null, recovery = false;
+
+  /* ---------- Тарифы: цены берутся из базы (их меняет админ), здесь — только показ ---------- */
+  const PLAN_ORDER = ["w1", "m1", "y1"];
+  const FALLBACK_PLANS = [{ code: "w1", amount: 200, days: 7 }, { code: "m1", amount: 500, days: 30 }, { code: "y1", amount: 3000, days: 365 }];
+  let planList = null;
+  const planOf = (code) => (planList || FALLBACK_PLANS).find((x) => x.code === code);
+  const money = (n) => I.fmtMoney(n);
+  async function loadPlans(force) {
+    const list = await B.plans(force);
+    planList = (list || []).filter((x) => x.active !== false && PLAN_ORDER.includes(x.code));
+    if (!planList.length) planList = FALLBACK_PLANS.slice();
+    return planList;
+  }
+  const perDay = (x) => money(Math.max(1, Math.round(x.amount / x.days)));
+  const daysText = (n) => n + " " + I.plural(n, I.lang === "en" ? ["day", "days"] : ["день", "дня", "дней"]);
+  const planName = (code) => t("pay.plan_" + (["w1", "m1", "y1", "m3"].includes(code) ? code : "m1"));
+  // Выгода годового тарифа относительно 12 месяцев по месячной цене
+  function yearSave() {
+    const mo = planOf("m1"), yr = planOf("y1");
+    if (!mo || !yr) return 0;
+    const full = mo.amount * 12;
+    return full > yr.amount ? Math.round((1 - yr.amount / full) * 100) : 0;
+  }
 
   /* ---------- Мелкие помощники ---------- */
   let toastTimer = null;
@@ -60,6 +82,22 @@
     "qrcode": '<path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 17l0 .01"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M7 7l0 .01"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M17 7l0 .01"/><path d="M14 14l3 0"/><path d="M20 14l0 .01"/><path d="M14 14l0 3"/><path d="M14 20l3 0"/><path d="M17 17l3 0"/><path d="M20 17l0 3"/>',
     "download": '<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/>',
     "refresh": '<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>',
+    "clock": '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/>',
+    "arrow-right": '<path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/>',
+    "ban": '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M5.7 5.7l12.6 12.6"/>',
+    "trash": '<path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>',
+    "user": '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>',
+    "users": '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
+    "plus": '<path d="M12 5l0 14"/><path d="M5 12l14 0"/>',
+    "settings": '<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/>',
+    "bell": '<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
+    "send": '<path d="M10 14l11 -11"/><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5"/>',
+    "credit-card": '<path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8"/><path d="M3 10l18 0"/><path d="M7 15l.01 0"/><path d="M11 15l2 0"/>',
+    "chart-bar": '<path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/>',
+    "shield": '<path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/>',
+    "history": '<path d="M12 8l0 4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/>',
+    "external-link": '<path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6"/><path d="M11 13l9 -9"/><path d="M15 4h5v5"/>',
+    "minus": '<path d="M5 12l14 0"/>',
   };
   const icon = (name, cls) => `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[name] || ""}</svg>`;
   window.FSIcon = icon;
@@ -122,12 +160,17 @@
     badge.hidden = !me.is_premium;
     badge.textContent = me.demo ? "DEMO" : "PRO";
     $("#navAdmin").hidden = !me.is_admin;
+    const nBadge = $("#navAdminBadge");
+    if (nBadge) { const n = me.is_admin ? Number(me.admin_pending) || 0 : 0; nBadge.hidden = !n; nBadge.textContent = n > 99 ? "99+" : String(n); }
     $$(".nav .star").forEach((s) => { s.hidden = !!me.is_premium; });
     const banner = $("#banner");
-    banner.hidden = !(B.mode === "local" || offline);
-    banner.textContent = B.mode === "local" ? t("banner.demo") : t("banner.offline");
+    const banned = !!(user && me.banned);
+    banner.hidden = !(B.mode === "local" || offline || banned);
+    banner.classList.toggle("danger", banned);
+    banner.textContent = banned ? t("banner.banned") + (me.ban_reason ? " " + t("acc.ban_reason", { reason: me.ban_reason }) : "")
+      : B.mode === "local" ? t("banner.demo") : t("banner.offline");
     $("#premiumPromo").hidden = !!me.is_premium;
-    $("#promoText").textContent = t("promo.text", { premium: me.premium_limit });
+    $("#promoText").textContent = t("promo.text", { premium: me.premium_limit, price: money((planOf("w1") || FALLBACK_PLANS[0]).amount) });
     updateQuotaLine();
   }
 
@@ -144,9 +187,9 @@
   function lockCard(textKey) {
     const user = B.user, me = B.me;
     let buttons = "";
-    if (!user) buttons = `<a class="btn btn-gold" href="#account?next=${esc(current || "home")}">${th("lock.login")}</a>`;
-    else if (!me.trial_used) buttons = `<button class="btn btn-gold" type="button" data-action="trial">${th("lock.trial")}</button>`;
-    buttons += `<a class="btn btn-secondary" href="#pricing">${th("lock.plans")}</a>`;
+    if (!user) buttons = `<a class="btn btn-gold" href="#account?next=pricing">${th("lock.login")}</a><a class="btn btn-secondary" href="#pricing">${th("lock.plans")}</a>`;
+    else if (me.banned) buttons = notice("danger", th("co.banned"));
+    else buttons = `<a class="btn btn-gold" href="#pricing">${icon("star")}${th("lock.trial")}</a>`;
     return `<div class="lock-card"><div class="big" aria-hidden="true">${icon("lock")}</div><h3>${th("lock.title")}</h3><p>${th(textKey)}</p><div class="row">${buttons}</div></div>`;
   }
 
@@ -244,6 +287,7 @@
     const me = B.me;
     if (B.mode === "local") return notice("", th("quota.demo"));
     if (!online) return "";
+    if (online.banned) return notice("danger", th("banner.banned"));
     if (online.limited) {
       return me.is_premium ? notice("warning", th("quota.limited_premium", { limit: me.daily_limit }))
         : notice("warning", th("quota.limited", { limit: me.daily_limit, premium: me.premium_limit }) + `<br><a class="btn btn-gold btn-sm" href="#pricing">Premium</a>`);
@@ -496,25 +540,29 @@
   }
 
   /* ---------- Тарифы ---------- */
-  function renderPricing() {
+  let pricingPeriod = "m1";
+  async function renderPricing() {
+    const body = $("#pricingBody");
+    if (!planList) { if (!body.innerHTML) html(body, spinner(th("common.loading"))); await loadPlans(); }
+    if (current !== "pricing") return;
     const me = B.me, user = B.user;
+    if (!planOf(pricingPeriod)) pricingPeriod = (planOf("m1") || planList[0]).code;
+    const sel = planOf(pricingPeriod);
     const li = (key, p, no) => `<li${no ? ' class="no"' : ""}>${th(key, p)}</li>`;
     let basicBtn = "";
     if (B.mode === "cloud" && !user) basicBtn = `<a class="btn btn-secondary btn-block" href="#account?next=pricing">${th("btn.register")}</a>`;
     else if (!me.is_premium) basicBtn = `<button class="btn btn-ghost btn-block" type="button" disabled>${th("btn.current")}</button>`;
+    const save = yearSave();
+    const seg = PLAN_ORDER.filter(planOf).map((c) =>
+      `<button type="button" data-action="period" data-arg="${c}" class="${c === pricingPeriod ? "on" : ""}" aria-pressed="${c === pricingPeriod}">` +
+      `${th("plan.p_" + c)}${c === "y1" && save ? ` <em>−${save}%</em>` : ""}</button>`).join("");
     let proBtn;
     if (me.demo) proBtn = `<button class="btn btn-ghost btn-block" type="button" disabled>${th("btn.current")}</button>`;
-    else if (me.is_premium) {
-      proBtn = notice("safe", th("premium.active", { date: I.fmtDate(me.premium_until) })) +
-        `<a class="btn btn-primary btn-block" href="#checkout?plan=m1">${th("btn.extend")}: ${th("co.m1")}</a>` +
-        `<a class="btn btn-secondary btn-block" href="#checkout?plan=m3">${th("btn.extend")}: ${th("co.m3")}</a>`;
-    } else {
-      proBtn = (!user ? `<a class="btn btn-gold btn-block" href="#account?next=pricing">${icon("star")}${th("lock.login")}</a>`
-        : !me.trial_used ? `<button class="btn btn-gold btn-block" type="button" data-action="trial">${icon("star")}${th("btn.trial")}</button>`
-        : `<p class="muted small center">${th("trial.used")}</p>`) +
-        `<a class="btn btn-primary btn-block" href="#checkout?plan=m1">${th("btn.buy1")} — ${esc(I.fmtMoney(PLANS.m1))}</a>` +
-        `<a class="btn btn-secondary btn-block" href="#checkout?plan=m3">${th("btn.buy3")} — ${esc(I.fmtMoney(PLANS.m3))}</a>`;
-    }
+    else if (!user) proBtn = `<a class="btn btn-gold btn-block" href="#account?next=pricing">${icon("star")}${th("btn.buy3")}</a>`;
+    else if (me.banned) proBtn = notice("danger", th("co.banned"));
+    else proBtn = (me.is_premium ? notice("safe", th("plan.active_until", { date: I.fmtDate(me.premium_until) })) : "") +
+      `<a class="btn btn-primary btn-block" href="#checkout?plan=${esc(sel.code)}">` +
+      (me.is_premium ? `${th("btn.extend")} — ${esc(money(sel.amount))}` : th("btn.buy1", { price: money(sel.amount) })) + `</a>`;
     const contact = esc("mailto:" + (CFG.CONTACT_EMAIL || "corporate@fraudshield.kz") + "?subject=Qalqan%20Business");
     const yes = "__yes__", no = "—";
     const cv = (v) => (v === yes ? icon("check", "yes") : v === "__yes_ai__" ? icon("check", "yes") + " Gemini" : esc(v));
@@ -524,14 +572,15 @@
       ["cmp.qr", no, no, yes], ["cmp.ai", t("cmp.basic_ai"), t("cmp.basic_ai"), "__yes_ai__"],
       ["cmp.history", no, yes, yes], ["cmp.email", no, yes, yes],
     ].map((r) => `<tr><td>${th(r[0])}</td><td>${cv(r[1])}</td><td>${cv(r[2])}</td><td><b>${cv(r[3])}</b></td></tr>`).join("");
-    html($("#pricingBody"),
+    html(body,
       `<div class="plans">` +
-      `<div class="card plan"><h2>${th("plan.basic")}</h2><div class="price">₸0</div><p class="muted">${th("plan.free")}</p><ul>` +
+      `<div class="card plan"><h2>${th("plan.basic")}</h2><div class="price">${esc(money(0))}</div><p class="muted">${th("plan.free")}</p><ul>` +
         li("pb.1") + li("pb.2") + li("pb.3", { free: me.free_limit }) + li("pb.4") + li("pb.5") + li("pb.no1", 0, 1) + li("pb.no2", 0, 1) + li("pb.no3", 0, 1) +
         `</ul><div class="actions">${basicBtn}</div></div>` +
       `<div class="card plan plan-pro"><span class="ribbon">${th("plan.ribbon")}</span><h2>${th("plan.premium")}</h2>` +
-        `<div class="price">${esc(I.fmtMoney(PLANS.m1))} <small>${th("plan.month")}</small></div>` +
-        `<p class="muted">${esc(I.fmtMoney(PLANS.m3))} ${th("plan.3months")}</p><ul>` +
+        `<div class="seg period" role="group" aria-label="${esc(t("co.plan"))}">${seg}</div>` +
+        `<div class="price">${esc(money(sel.amount))} <small>${th("plan.per_" + sel.code)}</small></div>` +
+        `<p class="muted">${esc(daysText(sel.days))} · ${th("plan.per_day", { price: perDay(sel) })}</p><ul>` +
         li("pp.1") + li("pp.2", { premium: me.premium_limit }) + li("pp.3") + li("pp.4") + li("pp.5") + li("pp.6") +
         `</ul><div class="actions">${proBtn}</div></div>` +
       `<div class="card plan"><h2>${th("plan.corp")}</h2><div class="price">${th("plan.corp_price")}</div><p class="muted">${th("plan.corp_sub")}</p><ul>` +
@@ -541,43 +590,84 @@
         `<th>${th("cmp.guest")}</th><th>Basic</th><th>Premium</th></tr></thead><tbody>${cmp}</tbody></table></div></div>`);
   }
 
-  async function startTrial() {
-    if (!B.user) { go("account", { next: current || "pricing" }); return; }
-    try {
-      const me = await B.startTrial();
-      toast(t("trial.ok", { date: I.fmtDate(me.premium_until) }), "safe");
-      rerender();
-    } catch (e) { toast(errText(e), "warning"); }
-  }
+  /* ---------- Оплата: заказ с кодом → перевод на карту → чек → проверка администратором ---------- */
+  let coPlan = "m1", coOrder = null, coChoosing = false;
+  const isOpen = (x) => x.status === "awaiting" && (!x.expires_at || new Date(x.expires_at).getTime() > Date.now());
 
-  /* ---------- Оплата ---------- */
-  let plan = "m1";
-  function renderCheckout(params) {
+  async function renderCheckout(params) {
     const body = $("#checkoutBody");
-    if (params && PLANS[params.get("plan")]) plan = params.get("plan");
+    const want = params && params.get("plan");
+    if (want) { coPlan = want; if (coOrder && coOrder.plan !== want) { coOrder = null; coChoosing = true; } }
     if (B.mode === "local") { html(body, notice("", th("co.demo"))); return; }
     if (!B.user) { html(body, `<div class="card">${notice("", th("co.login"))}<p><a class="btn btn-primary" href="#account?next=checkout">${th("top.login")}</a></p></div>`); return; }
-    const amount = I.fmtMoney(PLANS[plan]);
-    const payLink = /^https:\/\//i.test(CFG.PAY_LINK || "") ? `<p><a class="btn btn-primary" href="${esc(CFG.PAY_LINK)}" target="_blank" rel="noopener noreferrer">${th("co.paylink")}</a></p>` : "";
-    const card = CFG.CARD ? `<p class="muted small">${th("co.card")}</p><div class="card-number"><span class="mono">${esc(CFG.CARD)}</span>` +
-      `<button class="btn btn-ghost btn-sm" type="button" data-action="copy-card">${th("co.copy")}</button></div><p class="muted">${esc(CFG.CARD_OWNER || "")}</p>` : "";
-    html(body,
-      `<div class="card"><h3>${th("co.plan")}</h3><div class="seg" role="group">` +
-      ["m1", "m3"].map((p) => `<button type="button" data-action="plan" data-arg="${p}" class="${p === plan ? "on" : ""}" aria-pressed="${p === plan}">${th("co." + p)}</button>`).join("") +
-      `</div><div id="pendingPay"></div><form data-form="pay" novalidate><ol class="steps-list">` +
-      `<li><b>${th("co.step1", { amount })}</b>${payLink}${card}</li>` +
-      `<li><label class="field" for="receiptNo">${th("co.step2")}<input id="receiptNo" maxlength="64" autocomplete="off" inputmode="text" placeholder="${esc(t("co.receipt_ph"))}"></label></li>` +
-      `<li><label class="field" for="receiptFile">${th("co.step3")}<input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"></label></li>` +
-      `</ol><button class="btn btn-primary" type="submit">${th("co.submit")} — ${esc(amount)}</button>` +
-      `<p class="muted small">${th("co.note", { email: B.user.email })}</p><div id="payMsg" aria-live="polite"></div></form></div>`);
-    B.myPayments().then((list) => {
-      const p = list.find((x) => String(x.status) === "pending");
-      const el = $("#pendingPay");
-      if (p && el) html(el, notice("warning", th("co.pending_exists", { id: p.id, date: I.fmtDate(p.created_at) })));
-    });
+    const me = B.me;
+    if (me.banned) { html(body, `<div class="card">${notice("danger", th("co.banned"))}</div>`); return; }
+    if (!me.email_verified) {
+      html(body, `<div class="card">${notice("warning", th("co.verify_first"))}<p><button class="btn btn-secondary" type="button" data-action="resend-confirm">${icon("mail")}${th("co.resend")}</button></p></div>`);
+      return;
+    }
+    if (!body.innerHTML) html(body, spinner(th("common.loading")));
+    const [, pays] = await Promise.all([loadPlans(), B.myPayments()]);
+    if (current !== "checkout") return;
+    if (!planOf(coPlan)) coPlan = (planOf("m1") || planList[0]).code;
+    const pending = pays.find((x) => x.status === "pending");
+    const open = pays.find(isOpen);
+    if (coOrder && !(open && String(open.id) === String(coOrder.id))) coOrder = null; // заказ закрыт или истёк
+    if (!coOrder && open && !coChoosing && (!want || open.plan === want)) coOrder = open;
+    const premiumNote = me.is_premium ? notice("safe", th("co.premium_active", { date: I.fmtDate(me.premium_until) })) : "";
+
+    if (!coOrder && pending && !coChoosing) {
+      html(body, `<div class="card co-status"><span class="co-status-icon">${icon("clock")}</span><div>` +
+        `<h3>${th("co.pending_title")}</h3><p>${th("co.pending_exists", { code: pending.code || "#" + pending.id, date: I.fmtDateTime(pending.submitted_at || pending.created_at) })}</p>` +
+        `<p class="muted small">${esc(planName(pending.plan))} · ${esc(money(pending.amount))}</p>` +
+        `<div class="row"><a class="btn btn-secondary btn-sm" href="#account">${th("nav.account")}</a></div></div></div>`);
+      return;
+    }
+
+    if (!coOrder) {
+      const save = yearSave();
+      const sel = planOf(coPlan);
+      const picks = PLAN_ORDER.map(planOf).filter(Boolean).map((x) =>
+        `<button type="button" class="pick${x.code === coPlan ? " on" : ""}" data-action="co-plan" data-arg="${esc(x.code)}" role="radio" aria-checked="${x.code === coPlan}">` +
+        `<span class="pick-name">${th("plan.p_" + x.code)}${x.code === "y1" && save ? ` <em>−${save}%</em>` : ""}</span>` +
+        `<span class="pick-price">${esc(money(x.amount))}</span>` +
+        `<span class="pick-sub">${esc(daysText(x.days))} · ${th("plan.per_day", { price: perDay(x) })}</span></button>`).join("");
+      html(body, premiumNote +
+        `<div class="card co"><h3>${th("co.choose")}</h3><div class="plan-pick" role="radiogroup" aria-label="${esc(t("co.plan"))}">${picks}</div>` +
+        `<div class="co-total"><span>${th("co.total")}</span><b>${esc(money(sel.amount))}</b></div>` +
+        `<button class="btn btn-primary" type="button" data-action="co-create">${th("co.continue")}${icon("arrow-right")}</button>` +
+        `<p class="muted small">${th("co.note")}</p></div>`);
+      return;
+    }
+
+    const o = coOrder;
+    const amount = money(o.amount);
+    const card = CFG.CARD
+      ? `<div class="card-number"><span class="mono">${esc(CFG.CARD)}</span><button class="btn btn-ghost btn-sm" type="button" data-action="copy-card">${icon("copy")}${th("co.copy")}</button></div>` +
+        (CFG.CARD_OWNER ? `<p class="muted small">${th("co.card_owner", { name: CFG.CARD_OWNER })}</p>` : "")
+      : notice("warning", th("co.no_card"));
+    const payLink = /^https:\/\//i.test(CFG.PAY_LINK || "") && !/^https:\/\/(www\.)?kaspi\.kz\/?$/i.test(CFG.PAY_LINK)
+      ? `<p><a class="btn btn-secondary btn-sm" href="${esc(CFG.PAY_LINK)}" target="_blank" rel="noopener noreferrer">${icon("external-link")}${th("co.paylink")}</a></p>` : "";
+    html(body, premiumNote +
+      `<div class="card co-order">` +
+      `<div class="order-head"><div><span class="order-label">${th("co.order")}</span><div class="order-code mono">${esc(o.code)}</div>` +
+      `<p class="muted small">${esc(planName(o.plan))} · ${esc(daysText(o.days || (planOf(o.plan) || { days: 30 }).days))} · ${th("co.expires", { date: I.fmtDateTime(o.expires_at) })}</p></div>` +
+      `<button class="btn btn-secondary btn-sm" type="button" data-action="co-copy" data-arg="code">${icon("copy")}${th("co.copy")}</button></div>` +
+      `<h3>${th("co.how")}</h3><div class="pay-steps">` +
+      `<div class="pay-step"><b>${th("co.step1", { amount })}</b>` +
+      `<div class="pay-amount"><span>${esc(amount)}</span><button class="btn btn-ghost btn-sm" type="button" data-action="co-copy" data-arg="amount">${icon("copy")}${th("co.copy")}</button></div>${card}${payLink}</div>` +
+      `<div class="pay-step"><b>${th("co.step_code")}</b><div class="order-code sm mono">${esc(o.code)}</div><p class="muted small">${th("co.code_hint")}</p></div></div>` +
+      `<h3>${th("co.receipt_title")}</h3><form data-form="pay" novalidate>` +
+      `<label class="field" for="receiptNo">${th("co.step2")}<input id="receiptNo" maxlength="64" autocomplete="off" inputmode="text" placeholder="${esc(t("co.receipt_ph"))}"></label>` +
+      `<label class="field" for="receiptFile">${th("co.step3")}<input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"></label>` +
+      `<button class="btn btn-primary" type="submit">${th("co.submit")} — ${esc(amount)}</button>` +
+      `<p class="muted small">${th("co.note")}</p><div id="payMsg" aria-live="polite"></div></form>` +
+      `<div class="row co-links"><button class="btn btn-ghost btn-sm" type="button" data-action="co-change">${th("co.change_plan")}</button>` +
+      `<button class="btn btn-ghost btn-sm" type="button" data-action="co-cancel">${th("co.cancel")}</button></div></div>`);
   }
 
   async function submitPay(form) {
+    if (!coOrder) { renderCheckout(); return; }
     const msg = $("#payMsg"), btn = $("button[type=submit]", form);
     const receipt = $("#receiptNo").value.trim();
     const file = $("#receiptFile").files[0];
@@ -587,12 +677,14 @@
     btn.disabled = true;
     html(msg, spinner(th("common.loading")));
     try {
-      const r = await B.submitPayment({ plan, receipt, file });
-      html(msg, notice("safe", th("co.sent", { id: r.id })) + `<p><a class="btn btn-secondary" href="#account">${th("nav.account")}</a></p>`);
-      form.reset();
-      if (r.mailed) toast(t("mail.sent"), "safe");
+      const r = await B.submitReceipt({ order: coOrder.id, receipt, file });
+      coOrder = null;
+      coChoosing = false;
+      toast(t("co.sent", { code: r.code }), "safe");
+      renderCheckout();
     } catch (e) {
       html(msg, notice("danger", esc(errText(e))));
+      if (e && (e.key === "co.err_expired" || e.key === "co.err_closed")) { coOrder = null; setTimeout(renderCheckout, 1800); }
     } finally { btn.disabled = false; }
   }
 
@@ -661,7 +753,9 @@
         const r = await B.signUp({ email, password: pass, name, phone });
         form.reset();
         passMeter();
-        authMsg(r.needsConfirm ? "safe" : "", r.needsConfirm ? t("acc.check_email", { email }) : "");
+        if (r.needsConfirm) html($("#authMsg"), notice("safe", th("acc.check_email", { email }) +
+          `<br><button class="btn btn-secondary btn-sm" type="button" data-action="resend-confirm" data-arg="${esc(email)}">${icon("mail")}${th("co.resend")}</button>`));
+        else authMsg();
       } else {
         if (!pass) return authMsg("warning", t("err.pass_short"));
         await B.signIn(email, pass);
@@ -669,7 +763,9 @@
         authMsg();
       }
     } catch (e) {
-      authMsg("danger", errText(e));
+      if (e && e.key === "err.not_confirmed") html($("#authMsg"), notice("warning", esc(errText(e)) +
+        `<br><button class="btn btn-secondary btn-sm" type="button" data-action="resend-confirm" data-arg="${esc(email)}">${icon("mail")}${th("co.resend")}</button>`));
+      else authMsg("danger", errText(e));
     } finally { btn.disabled = false; }
   }
 
@@ -731,15 +827,17 @@
     if (recovery) { html(accBox, `<div class="card">${newPassForm("acc.new_pass_title")}</div>`); return; }
     const daysLeft = me.premium_until ? Math.max(0, Math.ceil((new Date(me.premium_until) - Date.now()) / 86400000)) : 0;
     const planHtml = me.is_premium
-      ? `<p class="price-line">${icon("star")}<b>${th("acc.plan_premium", { date: I.fmtDate(me.premium_until) })}</b> <span class="badge b-gold">${th("acc.days_left", { n: daysLeft + " " + I.plural(daysLeft, I.lang === "en" ? ["day", "days"] : ["день", "дня", "дней"]) })}</span></p>` +
-        `<a class="btn btn-secondary btn-sm" href="#checkout?plan=m1">${th("btn.extend")}</a>`
-      : `<p><b>${th("acc.plan_basic")}</b></p><div class="row">` +
-        (!me.trial_used ? `<button class="btn btn-gold btn-sm" type="button" data-action="trial">${icon("star")}${th("btn.trial")}</button>` : "") +
-        `<a class="btn btn-primary btn-sm" href="#pricing">${th("acc.upgrade")}</a></div>`;
+      ? `<p class="price-line">${icon("star")}<b>${th("acc.plan_premium", { date: I.fmtDate(me.premium_until) })}</b> <span class="badge b-gold">${th("acc.days_left", { n: daysText(daysLeft) })}</span></p>` +
+        `<a class="btn btn-secondary btn-sm" href="#pricing">${th("btn.extend")}</a>`
+      : `<p><b>${th("acc.plan_basic")}</b></p>` +
+        (me.banned ? "" : `<div class="row"><a class="btn btn-primary btn-sm" href="#pricing">${icon("star")}${th("acc.upgrade")}</a></div>`);
+    const flags = (me.banned ? notice("danger", th("acc.banned") + (me.ban_reason ? "<br>" + th("acc.ban_reason", { reason: me.ban_reason }) : "")) : "") +
+      (!me.email_verified && !me.banned ? notice("warning", th("acc.unverified") +
+        `<br><button class="btn btn-secondary btn-sm" type="button" data-action="resend-confirm">${icon("mail")}${th("co.resend")}</button>`) : "");
     const pct = Math.round((me.web_checks_today / Math.max(1, me.daily_limit)) * 100);
     const setup = B.setupProblem ? notice("warning", "Supabase: SQL-миграция не выполнена (supabase/migrations). Часть функций недоступна.") : "";
     html(accBox,
-      `<h1 tabindex="-1">${th("acc.title")}</h1>${setup}<div class="grid-2">` +
+      `<h1 tabindex="-1">${th("acc.title")}</h1>${setup}${flags ? `<div class="acc-flags">${flags}</div>` : ""}<div class="grid-2">` +
       `<div class="card"><h3>${th("acc.profile")}</h3><table class="src-table"><tbody>` +
       `<tr><td>${th("acc.name")}</td><td>${esc(u.name || "—")}</td></tr><tr><td>${th("acc.email")}</td><td>${esc(u.email)}</td></tr>` +
       `<tr><td>${th("acc.phone")}</td><td>${esc(u.phone || "—")}</td></tr></tbody></table>` +
@@ -750,17 +848,20 @@
       `<div class="card"><h3>${th("acc.plan")}</h3>${planHtml}<h3 class="mt">${th("acc.usage")}</h3>` +
       `<div class="progress${pct >= 100 ? " full" : ""}"><i data-w="${pct}"></i></div>` +
       `<p class="small">${th("quota.line", { used: me.web_checks_today, limit: me.daily_limit })} · ${th("quota.left", { n: Math.max(0, me.daily_limit - me.web_checks_today) })}</p></div></div>` +
-      `<div class="card"><h3>${th("acc.payments")}</h3><div id="myPayments">${spinner(th("common.loading"))}</div></div>`);
+      `<div class="card"><h3>${th("acc.orders")}</h3><div id="myPayments">${spinner(th("common.loading"))}</div></div>`);
     B.myPayments().then((list) => {
       const el = $("#myPayments");
       if (!el) return;
       html(el, list.length ? list.map((p) => {
-        const st = String(p.status || "pending");
-        const cls = st === "approved" ? "b-safe" : st === "rejected" ? "b-danger" : "b-pending";
-        return `<div class="pay-row"><div class="row"><span class="who">${th("pay.plan_" + (p.plan === "m3" ? "m3" : "m1"))} · ${esc(I.fmtMoney(p.amount))}</span>` +
+        let st = String(p.status || "pending");
+        if (st === "awaiting" && !isOpen(p)) st = "expired";
+        const cls = st === "approved" ? "b-safe" : st === "rejected" ? "b-danger" : st === "awaiting" ? "b-warning" : st === "pending" ? "b-gold" : "b-pending";
+        return `<div class="pay-row"><div class="row"><span class="who">${p.code ? `<span class="mono">${esc(p.code)}</span> · ` : ""}${esc(planName(p.plan))} · ${esc(money(p.amount))}</span>` +
           `<span class="badge ${cls}">${th("pay." + (I.has("pay." + st) ? st : "pending"))}</span></div>` +
-          `<div class="meta">#${esc(p.id)} · ${esc(I.fmtDateTime(p.created_at))} · ${th("pay.receipt", { n: p.receipt_no || p.receipt || "—" })}</div>` +
-          (p.admin_note ? `<div class="meta">${th("pay.note", { note: p.admin_note })}</div>` : "") + `</div>`;
+          `<div class="meta">${esc(I.fmtDateTime(p.created_at))}${p.receipt_no ? " · " + th("pay.receipt", { n: p.receipt_no }) : ""}` +
+          (st === "approved" && p.granted_until ? " · " + th("pay.until", { date: I.fmtDate(p.granted_until) }) : "") + `</div>` +
+          (p.admin_note ? `<div class="meta">${th("pay.note", { note: p.admin_note })}</div>` : "") +
+          (st === "awaiting" ? `<div class="row"><a class="btn btn-primary btn-sm" href="#checkout?plan=${esc(p.plan)}">${th("pay.continue")}</a></div>` : "") + `</div>`;
       }).join("") : `<p class="muted">${th("acc.no_payments")}</p>`);
     });
   }
@@ -799,9 +900,37 @@
       if (!confirm(t("hist.clear_confirm"))) return;
       try { await B.clearChecks(); toast(t("hist.cleared"), "safe"); renderHistory(); } catch (e) { toast(errText(e), "danger"); }
     },
-    trial: startTrial,
-    plan: (el) => { plan = el.dataset.arg; renderCheckout(); },
+    trial: () => go("pricing"),
+    period: (el) => { pricingPeriod = el.dataset.arg; renderPricing(); },
+    "co-plan": (el) => { coPlan = el.dataset.arg; renderCheckout(); },
+    "co-create": async (el) => {
+      el.disabled = true;
+      try { coOrder = await B.createOrder(coPlan); coChoosing = false; renderCheckout(); }
+      catch (e) { toast(errText(e), "danger"); el.disabled = false; }
+    },
+    "co-copy": (el) => {
+      if (!coOrder) return;
+      if (el.dataset.arg === "amount") copyText(String(coOrder.amount), "co.copied_amount");
+      else copyText(coOrder.code, "co.copied_code");
+    },
+    "co-change": () => { coChoosing = true; coOrder = null; renderCheckout(); },
+    "co-cancel": async () => {
+      if (!coOrder || !confirm(t("co.cancel_confirm", { code: coOrder.code }))) return;
+      try { await B.cancelOrder(coOrder.id); coOrder = null; coChoosing = true; toast(t("co.cancelled")); renderCheckout(); }
+      catch (e) { toast(errText(e), "danger"); }
+    },
     "copy-card": () => copyText(String(CFG.CARD || "").replace(/\s/g, ""), "co.copied"),
+    "resend-confirm": async (el) => {
+      const email = (el && el.dataset.arg) || (B.user && B.user.email);
+      if (!email) return;
+      if (el) el.disabled = true;
+      try { await B.resendConfirm(email); toast(t("co.resent", { email }), "safe"); }
+      catch (e) { toast(errText(e), "danger"); if (el) el.disabled = false; }
+    },
+    google: async () => {
+      try { await B.signInWithGoogle(afterLogin || ""); }
+      catch (e) { authMsg("warning", errText(e)); toast(errText(e), "warning"); }
+    },
     signout: async () => { await B.signOut(); toast(t("signed_out")); go("home"); },
     "auth-tab": (el) => setAuthMode(el.dataset.arg),
     forgot: () => { $("#authForm").hidden = true; $("#resetForm").hidden = false; $("#resetEmail").value = $("#authEmail").value; html($("#resetMsg"), ""); $("#resetEmail").focus(); },
@@ -874,14 +1003,24 @@
     if (shared) Promise.race([init, new Promise((r) => setTimeout(r, 3000))]).then(() => runCheck(shared));
     await init;
     ready = true;
+    let next = null;
+    try { next = sessionStorage.getItem("fs_after_login"); if (next) sessionStorage.removeItem("fs_after_login"); } catch (e) { /* нет sessionStorage */ }
+    if (B.user && next && PAGES.includes(next) && next !== current) go(next);
     updateChrome();
     rerender();
     loadGlobal();
+    loadPlans().then(updateChrome).catch(() => {});
+    // Кнопку «Войти через Google» показываем, только когда вход через Google включён в Supabase
+    B.googleEnabled().then((on) => {
+      document.querySelectorAll(".google-btn, #authForm .or").forEach((el) => { el.hidden = !on; });
+    }).catch(() => {});
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
   window.FSApp = {
     toast, go, runCheck, summary, lockCard, renderState, sizes, html, notice, spinner, errText,
+    price: (code) => money((planOf(code) || FALLBACK_PLANS[1]).amount),
+    reloadPlans: () => loadPlans(true).then(() => { updateChrome(); if (current === "pricing") renderPricing(); }),
     get currentPage() { return current; },
     action: (name, fn) => { actions[name] = fn; },
     form: (name, fn) => { forms[name] = fn; },
