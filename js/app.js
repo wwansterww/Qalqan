@@ -644,15 +644,25 @@
       : notice("warning", th("co.no_card"));
     const payLink = /^https:\/\//i.test(CFG.PAY_LINK || "") && !/^https:\/\/(www\.)?kaspi\.kz\/?$/i.test(CFG.PAY_LINK)
       ? `<p><a class="btn btn-secondary btn-sm" href="${esc(CFG.PAY_LINK)}" target="_blank" rel="noopener noreferrer">${icon("external-link")}${th("co.paylink")}</a></p>` : "";
+    // Kaspi QR ИП: QR для компьютера, кнопка «Оплатить в Kaspi» для телефона. Иначе — перевод на карту.
+    const kaspi = /^https:\/\/qr\.kaspi\.kz\//i.test(CFG.KASPI_QR_URL || "");
+    const steps = kaspi
+      ? `<div class="pay-step kaspi-step"><img class="kaspi-qr" src="kaspi-qr.svg" width="168" height="168" alt="Kaspi QR">` +
+        `<div><b>${th("co.kaspi_scan")}</b><p class="muted small">${th("co.kaspi_hint")}</p>` +
+        `<a class="btn btn-kaspi" href="${esc(CFG.KASPI_QR_URL)}" target="_blank" rel="noopener noreferrer">${th("co.kaspi_open")}</a>` +
+        (CFG.PAY_RECIPIENT ? `<p class="muted small">${th("co.card_owner", { name: CFG.PAY_RECIPIENT })}</p>` : "") + `</div></div>` +
+        `<div class="pay-step"><b>${th("co.kaspi_amount", { amount })}</b>` +
+        `<div class="pay-amount"><span>${esc(amount)}</span><button class="btn btn-ghost btn-sm" type="button" data-action="co-copy" data-arg="amount">${icon("copy")}${th("co.copy")}</button></div>` +
+        `<p class="muted small">${th("co.kaspi_check")}</p></div>`
+      : `<div class="pay-step"><b>${th("co.step1", { amount })}</b>` +
+        `<div class="pay-amount"><span>${esc(amount)}</span><button class="btn btn-ghost btn-sm" type="button" data-action="co-copy" data-arg="amount">${icon("copy")}${th("co.copy")}</button></div>${card}${payLink}</div>` +
+        `<div class="pay-step"><b>${th("co.step_code")}</b><div class="order-code sm mono">${esc(o.code)}</div><p class="muted small">${th("co.code_hint")}</p></div>`;
     html(body, premiumNote +
       `<div class="card co-order">` +
       `<div class="order-head"><div><span class="order-label">${th("co.order")}</span><div class="order-code mono">${esc(o.code)}</div>` +
       `<p class="muted small">${esc(planName(o.plan))} · ${esc(daysText(o.days || (planOf(o.plan) || { days: 30 }).days))} · ${th("co.expires", { date: I.fmtDateTime(o.expires_at) })}</p></div>` +
       `<button class="btn btn-secondary btn-sm" type="button" data-action="co-copy" data-arg="code">${icon("copy")}${th("co.copy")}</button></div>` +
-      `<h3>${th("co.how")}</h3><div class="pay-steps">` +
-      `<div class="pay-step"><b>${th("co.step1", { amount })}</b>` +
-      `<div class="pay-amount"><span>${esc(amount)}</span><button class="btn btn-ghost btn-sm" type="button" data-action="co-copy" data-arg="amount">${icon("copy")}${th("co.copy")}</button></div>${card}${payLink}</div>` +
-      `<div class="pay-step"><b>${th("co.step_code")}</b><div class="order-code sm mono">${esc(o.code)}</div><p class="muted small">${th("co.code_hint")}</p></div></div>` +
+      `<h3>${th(kaspi ? "co.how_kaspi" : "co.how")}</h3><div class="pay-steps">${steps}</div>` +
       `<h3>${th("co.receipt_title")}</h3><form data-form="pay" novalidate>` +
       `<label class="field" for="receiptNo">${th("co.step2")}<input id="receiptNo" maxlength="64" autocomplete="off" inputmode="text" placeholder="${esc(t("co.receipt_ph"))}"></label>` +
       `<label class="field" for="receiptFile">${th("co.step3")}<input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"></label>` +
