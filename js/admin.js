@@ -17,7 +17,7 @@
   let payFilter = "pending";
   let userFilter = "all", userQuery = "", userOffset = 0, userItems = [], userTotal = 0;
 
-  const panel = () => $("#adPanel");
+  const panel = () => $("#admPanel");
   const stillHere = () => App.currentPage === "admin" && !!panel();
 
   async function render() {
@@ -28,7 +28,7 @@
     const bar = TABS.map((k) =>
       `<button type="button" role="tab" data-action="ad-tab" data-arg="${k}" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}">` +
       `${th("ad.tab_" + k)}${k === "payments" && pending ? ` <span class="nav-badge">${pending}</span>` : ""}</button>`).join("");
-    App.html(body, `<div class="seg ad-tabs" role="tablist">${bar}</div><div id="adPanel">${App.spinner(th("common.loading"))}</div>`);
+    App.html(body, `<div class="seg adm-tabs" role="tablist">${bar}</div><div id="admPanel">${App.spinner(th("common.loading"))}</div>`);
     try {
       if (tab === "overview") await renderOverview();
       else if (tab === "payments") await renderPayments();
@@ -71,13 +71,13 @@
     if (st === "awaiting" && p.expires_at) dates.push(th("ad.expires", { date: I.fmtDateTime(p.expires_at) }));
     if (p.reviewed_at) dates.push(th("ad.reviewed_at", { date: I.fmtDateTime(p.reviewed_at) }));
     const review = open
-      ? `<div class="ad-review"><input class="ad-note" maxlength="300" placeholder="${esc(t("ad.note_ph"))}" aria-label="${esc(t("ad.note_ph"))}">` +
+      ? `<div class="adm-review"><input class="adm-note" maxlength="300" placeholder="${esc(t("ad.note_ph"))}" aria-label="${esc(t("ad.note_ph"))}">` +
         `<button class="btn btn-primary btn-sm" type="button" data-action="ad-approve" data-arg="${esc(p.id)}">${ic("check")}${th("ad.approve")}</button>` +
         `<button class="btn btn-danger btn-sm" type="button" data-action="ad-reject" data-arg="${esc(p.id)}">${ic("x")}${th("ad.reject")}</button></div>`
       : "";
-    return `<div class="pay-row ad-pay" data-code="${esc(code)}" data-amount="${esc(money(p.amount))}" data-days="${esc(p.days || "")}">` +
-      `<div class="ad-pay-head"><span class="ad-code mono">${esc(code)}</span>` +
-      `<span class="badge ${cls}">${th("pay." + (I.has("pay." + st) ? st : "pending"))}</span><span class="ad-amount">${esc(money(p.amount))}</span></div>` +
+    return `<div class="pay-row adm-pay" data-code="${esc(code)}" data-amount="${esc(money(p.amount))}" data-days="${esc(p.days || "")}">` +
+      `<div class="adm-pay-head"><span class="adm-code mono">${esc(code)}</span>` +
+      `<span class="badge ${cls}">${th("pay." + (I.has("pay." + st) ? st : "pending"))}</span><span class="adm-amount">${esc(money(p.amount))}</span></div>` +
       `<div class="who">${esc(p.name || "—")} · ${esc(p.email || "—")}${p.phone ? " · " + esc(p.phone) : ""}` +
       (p.banned ? ` <span class="badge b-danger">${th("ad.user_banned")}</span>` : "") + `</div>` +
       `<div class="meta">${esc(planName(p.plan))}${p.days ? " · " + esc(daysText(p.days)) : ""} · ${dates.join(" · ")}` +
@@ -101,7 +101,7 @@
     const id = el.dataset.arg;
     const row = el.closest(".pay-row");
     const code = row.dataset.code, amount = row.dataset.amount, days = row.dataset.days || "—";
-    const noteEl = $(".ad-note", row);
+    const noteEl = $(".adm-note", row);
     const note = noteEl ? noteEl.value.trim() : "";
     if (approve && !confirm(t("ad.approve_confirm", { code, amount, days }))) return;
     if (!approve && !confirm(t("ad.reject_confirm", { code }))) return;
@@ -141,13 +141,13 @@
     if (!self) {
       if (!u.is_admin) actions += u.banned_at ? act("ad-unban", ic("check") + th("ad.unban"), "btn-secondary") : act("ad-ban", ic("ban") + th("ad.ban"), "btn-danger");
       if (!u.banned_at) actions += u.is_admin ? act("ad-unadmin", th("ad.remove_admin")) : act("ad-admin", ic("shield") + th("ad.make_admin"));
-      if (!u.is_admin) actions += act("ad-delete", ic("trash") + th("ad.delete"), "btn-ghost ad-del");
+      if (!u.is_admin) actions += act("ad-delete", ic("trash") + th("ad.delete"), "btn-ghost adm-del");
     }
-    return `<div class="ad-user${u.banned_at ? " is-banned" : ""}"><div class="ad-user-main">` +
+    return `<div class="adm-user${u.banned_at ? " is-banned" : ""}"><div class="adm-user-main">` +
       `<div class="who">${esc(u.name || "—")} <span class="muted">· ${em}</span></div>` +
-      `<div class="ad-badges">${badges.join("")}</div><div class="meta">${meta}</div>` +
+      `<div class="adm-badges">${badges.join("")}</div><div class="meta">${meta}</div>` +
       (u.banned_at && u.ban_reason ? `<div class="meta">${th("acc.ban_reason", { reason: u.ban_reason })}</div>` : "") +
-      `</div><div class="ad-user-actions">${actions}</div></div>`;
+      `</div><div class="adm-user-actions">${actions}</div></div>`;
   }
 
   async function renderUsers(reset) {
@@ -158,8 +158,8 @@
     userTotal = Number(data.total) || 0;
     const seg = ["all", "premium", "banned", "admins", "unverified"].map((f) =>
       `<button type="button" data-action="ad-ufilter" data-arg="${f}" class="${f === userFilter ? "on" : ""}" aria-pressed="${f === userFilter}">${th("ad.u_" + f)}</button>`).join("");
-    App.html(panel(), `<div class="card"><form class="row ad-search" data-form="ad-search" role="search">` +
-      `<input id="adQuery" type="search" maxlength="120" value="${esc(userQuery)}" placeholder="${esc(t("ad.search_ph"))}" aria-label="${esc(t("ad.search_ph"))}">` +
+    App.html(panel(), `<div class="card"><form class="row adm-search" data-form="ad-search" role="search">` +
+      `<input id="admQuery" type="search" maxlength="120" value="${esc(userQuery)}" placeholder="${esc(t("ad.search_ph"))}" aria-label="${esc(t("ad.search_ph"))}">` +
       `<button class="btn btn-primary" type="submit">${ic("search")}${th("ad.search")}</button></form>` +
       `<div class="seg" role="group">${seg}</div><p class="muted small">${th("ad.u_total", { n: I.fmtNum(userTotal) })}</p>` +
       (userItems.length ? userItems.map(userRow).join("") : `<p class="muted">${th("ad.empty")}</p>`) +
@@ -210,20 +210,20 @@
     const [chat, plans] = await Promise.all([B.admin.myTg().catch(() => ""), B.plans(true)]);
     if (!stillHere()) return;
     const planRows = plans.filter((x) => ["w1", "m1", "y1"].includes(x.code)).map((x) =>
-      `<form class="ad-plan" data-form="ad-plan" data-code="${esc(x.code)}" novalidate><b class="ad-plan-name">${th("plan.p_" + x.code)}</b>` +
+      `<form class="adm-plan" data-form="ad-plan" data-code="${esc(x.code)}" novalidate><b class="adm-plan-name">${th("plan.p_" + x.code)}</b>` +
       `<label class="field">${th("ad.plan_amount")}<input name="amount" type="number" min="1" max="1000000" step="1" value="${esc(x.amount)}"></label>` +
       `<label class="field">${th("ad.plan_days")}<input name="days" type="number" min="1" max="3660" step="1" value="${esc(x.days)}"></label>` +
       `<label class="check"><input name="active" type="checkbox"${x.active !== false ? " checked" : ""}> ${th("ad.plan_active")}</label>` +
       `<button class="btn btn-secondary btn-sm" type="submit">${th("ad.plan_save")}</button></form>`).join("");
     App.html(panel(),
       `<div class="card"><h3>${th("ad.tg_title")}</h3><p class="muted">${th("ad.tg_text")}</p>` +
-      `<ol class="ad-steps"><li>${th("ad.tg_s1")}</li><li>${th("ad.tg_s2")}</li><li>${th("ad.tg_s3")}</li><li>${th("ad.tg_s4")}</li></ol>` +
-      `<form class="row ad-tg" data-form="ad-tg" novalidate><input id="adTg" inputmode="numeric" maxlength="21" value="${esc(chat)}" placeholder="${esc(t("ad.tg_ph"))}" aria-label="${esc(t("ad.tg_ph"))}">` +
+      `<ol class="adm-steps"><li>${th("ad.tg_s1")}</li><li>${th("ad.tg_s2")}</li><li>${th("ad.tg_s3")}</li><li>${th("ad.tg_s4")}</li></ol>` +
+      `<form class="row adm-tg" data-form="ad-tg" novalidate><input id="admTg" inputmode="numeric" maxlength="21" value="${esc(chat)}" placeholder="${esc(t("ad.tg_ph"))}" aria-label="${esc(t("ad.tg_ph"))}">` +
       `<button class="btn btn-primary" type="submit">${th("ad.tg_save")}</button>` +
       `<button class="btn btn-secondary" type="button" data-action="ad-tg-find">${ic("search")}${th("ad.tg_find")}</button>` +
       `<button class="btn btn-secondary" type="button" data-action="ad-tg-test">${ic("send")}${th("ad.tg_test")}</button></form>` +
-      `<div id="adTgMsg" aria-live="polite"></div></div>` +
-      `<div class="card"><h3>${th("ad.plans_title")}</h3><p class="muted small">${th("ad.plans_text")}</p>${planRows}<div id="adPlanMsg" aria-live="polite"></div></div>` +
+      `<div id="admTgMsg" aria-live="polite"></div></div>` +
+      `<div class="card"><h3>${th("ad.plans_title")}</h3><p class="muted small">${th("ad.plans_text")}</p>${planRows}<div id="admPlanMsg" aria-live="polite"></div></div>` +
       `<div class="card"><h3>${th("ad.grant")}</h3><form data-form="ad-grant" class="row" novalidate>` +
       `<input id="grantEmail" type="email" autocomplete="off" maxlength="254" placeholder="${esc(t("ad.grant_email"))}" aria-label="${esc(t("ad.grant_email"))}">` +
       `<input id="grantDays" type="number" min="0" max="3660" value="30" aria-label="${esc(t("ad.grant_days"))}" title="${esc(t("ad.grant_days"))}">` +
@@ -251,7 +251,7 @@
   });
   App.action("ad-ufilter", (el) => { userFilter = el.dataset.arg; renderUsers(true).catch((e) => App.toast(App.errText(e), "danger")); });
   App.action("ad-more", (el) => { el.disabled = true; userOffset += 50; renderUsers(false).catch((e) => App.toast(App.errText(e), "danger")); });
-  App.form("ad-search", () => { userQuery = $("#adQuery").value.trim(); renderUsers(true).catch((e) => App.toast(App.errText(e), "danger")); });
+  App.form("ad-search", () => { userQuery = $("#admQuery").value.trim(); renderUsers(true).catch((e) => App.toast(App.errText(e), "danger")); });
   App.action("ad-days", (el) => userAction(el, async () => {
     const r = await B.admin.setPremium(el.dataset.arg, parseInt(el.dataset.days, 10));
     return t("ad.granted", { date: I.fmtDate(r.premium_until) });
@@ -286,8 +286,8 @@
     userAction(el, async () => { await B.admin.userAction("delete", el.dataset.arg); return t("ad.done"); });
   });
   App.form("ad-tg", async (form) => {
-    const msg = $("#adTgMsg"), btn = $("button[type=submit]", form);
-    const v = $("#adTg").value.trim();
+    const msg = $("#admTgMsg"), btn = $("button[type=submit]", form);
+    const v = $("#admTg").value.trim();
     if (v && !/^-?\d{3,20}$/.test(v)) { App.html(msg, App.notice("warning", th("ad.err_chat"))); return; }
     btn.disabled = true;
     try { await B.admin.setTg(v); App.html(msg, App.notice("safe", th("ad.tg_saved"))); }
@@ -295,12 +295,12 @@
     finally { btn.disabled = false; }
   });
   App.action("ad-tg-find", async (el) => {
-    const msg = $("#adTgMsg");
+    const msg = $("#admTgMsg");
     el.disabled = true;
     try {
       const r = await B.admin.tgFind();
       if (r && r.ok && r.chats && r.chats.length) {
-        App.html(msg, App.notice("", th("ad.tg_pick") + `<div class="row ad-tg-pick">` + r.chats.map((c) =>
+        App.html(msg, App.notice("", th("ad.tg_pick") + `<div class="row adm-tg-pick">` + r.chats.map((c) =>
           `<button class="btn btn-secondary btn-sm" type="button" data-action="ad-tg-pick" data-arg="${esc(c.id)}">` +
           `${esc(c.name || "—")}${c.username ? " · @" + esc(c.username) : ""} · ${esc(c.id)}</button>`).join("") + `</div>`));
       } else if (r && r.ok) App.html(msg, App.notice("warning", th("ad.tg_none")));
@@ -309,14 +309,14 @@
     } finally { el.disabled = false; }
   });
   App.action("ad-tg-pick", async (el) => {
-    const msg = $("#adTgMsg");
-    $("#adTg").value = el.dataset.arg;
+    const msg = $("#admTgMsg");
+    $("#admTg").value = el.dataset.arg;
     el.disabled = true;
     try { await B.admin.setTg(el.dataset.arg); App.html(msg, App.notice("safe", th("ad.tg_saved") + ". " + th("ad.tg_then_test"))); }
     catch (e) { App.html(msg, App.notice("danger", esc(App.errText(e)))); el.disabled = false; }
   });
   App.action("ad-tg-test", async (el) => {
-    const msg = $("#adTgMsg");
+    const msg = $("#admTgMsg");
     el.disabled = true;
     try {
       const r = await B.admin.tgTest();
@@ -327,7 +327,7 @@
     } finally { el.disabled = false; }
   });
   App.form("ad-plan", async (form) => {
-    const msg = $("#adPlanMsg"), btn = $("button[type=submit]", form);
+    const msg = $("#admPlanMsg"), btn = $("button[type=submit]", form);
     const code = form.dataset.code;
     const amount = parseInt(form.elements.amount.value, 10), days = parseInt(form.elements.days.value, 10);
     if (!(amount >= 1 && amount <= 1000000) || !(days >= 1 && days <= 3660)) { App.html(msg, App.notice("warning", th("co.err_plan"))); return; }

@@ -519,7 +519,7 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
 .pay-row .who { font-weight: 700; overflow-wrap: anywhere; }
 .pay-row .meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .pay-row input { padding: 8px 10px; font-size: 14px; }
-.ad-note { margin: 4px 0; }
+.adm-note { margin: 4px 0; }
 .form-msg { margin-top: 8px; }
 #adminBody form.row input[type=email] { flex: 1 1 220px; width: auto; }
 #adminBody form.row input[type=number] { flex: 0 0 110px; width: 110px; }
@@ -610,34 +610,34 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
 .acc-flags .btn, .notice .btn-sm { margin-top: 10px; }
 
 /* ---------- Админ-панель ---------- */
-.ad-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; margin-bottom: 6px; }
-.ad-tabs::-webkit-scrollbar { display: none; }
-.ad-tabs button { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
-.ad-pay { gap: 6px; }
-.ad-pay-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ad-code { font-size: 18px; font-weight: 800; letter-spacing: .04em; color: var(--ink); }
-.ad-amount { margin-left: auto; font-size: 20px; font-weight: 900; letter-spacing: -.02em; color: var(--ink); }
-.ad-review { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
-.ad-review .ad-note { flex: 1 1 240px; width: auto; padding: 8px 12px; font-size: 14px; }
-.ad-search { margin-bottom: 14px; }
-.ad-search input { flex: 1 1 260px; width: auto; }
-.ad-user { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; padding: 16px 0; border-top: 1px solid var(--line); }
-.ad-user.is-banned .who { color: var(--danger); }
-.ad-user-main { flex: 1 1 320px; min-width: 0; display: grid; gap: 6px; }
-.ad-user-main .who { font-weight: 700; overflow-wrap: anywhere; }
-.ad-user-main .meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.ad-badges { display: flex; gap: 6px; flex-wrap: wrap; }
-.ad-user-actions { flex: 0 1 460px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.ad-del { color: var(--danger); }
-.ad-del:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger); }
-.ad-steps { margin: 4px 0 16px; padding-left: 20px; color: var(--ink-soft); font-size: 14.5px; }
-.ad-steps li { margin: 6px 0; }
-.ad-tg input { flex: 1 1 220px; width: auto; }
-.ad-tg-pick { margin-top: 10px; }
-.ad-plan { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--line); }
-.ad-plan .field { margin: 0; flex: 0 1 150px; }
-.ad-plan .field input { padding: 9px 12px; }
-.ad-plan-name { flex: 0 0 90px; align-self: center; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+.adm-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; margin-bottom: 6px; }
+.adm-tabs::-webkit-scrollbar { display: none; }
+.adm-tabs button { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.adm-pay { gap: 6px; }
+.adm-pay-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.adm-code { font-size: 18px; font-weight: 800; letter-spacing: .04em; color: var(--ink); }
+.adm-amount { margin-left: auto; font-size: 20px; font-weight: 900; letter-spacing: -.02em; color: var(--ink); }
+.adm-review { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.adm-review .adm-note { flex: 1 1 240px; width: auto; padding: 8px 12px; font-size: 14px; }
+.adm-search { margin-bottom: 14px; }
+.adm-search input { flex: 1 1 260px; width: auto; }
+.adm-user { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; padding: 16px 0; border-top: 1px solid var(--line); }
+.adm-user.is-banned .who { color: var(--danger); }
+.adm-user-main { flex: 1 1 320px; min-width: 0; display: grid; gap: 6px; }
+.adm-user-main .who { font-weight: 700; overflow-wrap: anywhere; }
+.adm-user-main .meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.adm-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.adm-user-actions { flex: 0 1 460px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.adm-del { color: var(--danger); }
+.adm-del:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger); }
+.adm-steps { margin: 4px 0 16px; padding-left: 20px; color: var(--ink-soft); font-size: 14.5px; }
+.adm-steps li { margin: 6px 0; }
+.adm-tg input { flex: 1 1 220px; width: auto; }
+.adm-tg-pick { margin-top: 10px; }
+.adm-plan { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--line); }
+.adm-plan .field { margin: 0; flex: 0 1 150px; }
+.adm-plan .field input { padding: 9px 12px; }
+.adm-plan-name { flex: 0 0 90px; align-self: center; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
 .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink-soft); align-self: center; cursor: pointer; }
 .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
 
@@ -685,8 +685,8 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
   .pick { grid-template-columns: 1fr auto; align-items: baseline; }
   .pick-sub { grid-column: 1 / -1; }
   .co-status { flex-direction: column; }
-  .ad-user-actions { justify-content: flex-start; }
-  .ad-amount { margin-left: 0; }
+  .adm-user-actions { justify-content: flex-start; }
+  .adm-amount { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
