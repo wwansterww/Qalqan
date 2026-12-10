@@ -388,7 +388,9 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
 
 /* ---------- Тарифы ---------- */
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
-.plans.plans-2 { grid-template-columns: repeat(2, 1fr); max-width: 940px; }
+.plans.plans-2 { grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.plans-2 .plan { padding: 34px 34px 32px; }
+.plans-2 .plan ul { margin: 22px 0 28px; }
 .plan { margin: 0; display: flex; flex-direction: column; padding: 30px 28px; }
 .plan h2 { margin: 0 0 18px; font-size: 13px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); }
 .plan .price { font-size: clamp(34px, 3.4vw, 48px); font-weight: 900; line-height: 1; letter-spacing: -.045em; color: var(--ink); white-space: nowrap; }
@@ -404,7 +406,7 @@ details summary { cursor: pointer; color: var(--blue); font-size: 14px; font-wei
 .plan li.no::before { background: none; content: "—"; top: 0; color: var(--line-3); font-weight: 700; }
 .plan .actions { display: grid; gap: 10px; }
 .plan-pro {
-  color: #fff; border-color: transparent; transform: translateY(-8px);
+  color: #fff; border-color: transparent;
   background: radial-gradient(80% 60% at 100% 0%, rgba(95, 227, 191, .22), transparent 60%), linear-gradient(160deg, #020607 0%, #0e2c23 55%, #17523f 100%);
   box-shadow: 0 44px 90px -44px rgba(14, 44, 35, .85);
 }
